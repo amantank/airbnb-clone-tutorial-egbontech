@@ -6,6 +6,10 @@ import SearchBar from "@/components/SearchBar";
 
 export const dynamic = "force-dynamic";
 
+// shortcut: a villa's own pool clip in Udaipur (portrait, 464px wide, soft on large screens); replace with a landscape Udaipur film when the owner sends one.
+const HERO_VIDEO = "/videos/villa-five-1.mp4";
+const HERO_POSTER = "/videos/villa-five-1.jpg";
+
 const STEPS = [
   ["Find your villa", "Search by destination, dates and group size. Only villas free on your dates are shown."],
   ["Request to book", "Send your details in a minute. Nothing is charged online."],
@@ -35,9 +39,11 @@ export default async function Home() {
   return (
     <>
       <section className="relative">
-        <div className="relative flex min-h-[78vh] items-center overflow-hidden">
+        <div className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={villas[0]?.photos[0] || "/images/villas/graham-1.jpg"} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={HERO_POSTER} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          {/* Muted autoplay loop; hidden for visitors who ask for reduced motion, leaving the poster image. */}
+          <video src={HERO_VIDEO} poster={HERO_POSTER} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/60" />
           <div className="relative mx-auto w-full max-w-6xl px-5 pb-24 pt-10 text-center text-ivory md:px-10">
             <p className="text-xs uppercase tracking-[0.35em] text-ivory/80">{BRAND}</p>
