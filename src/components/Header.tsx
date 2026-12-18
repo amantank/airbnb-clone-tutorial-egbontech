@@ -3,10 +3,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Transparent while a page's #hero is under the bar, white everywhere else.
+// Transparent at the top of the hero, frosted once scrolled over it, white everywhere else.
 export default function Header({ brand }: { brand: string }) {
   const pathname = usePathname();
   const [overHero, setOverHero] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
 
   useEffect(() => {
     const hero = document.getElementById("hero");
@@ -18,7 +26,7 @@ export default function Header({ brand }: { brand: string }) {
 
   const link = `hidden sm:block transition ${overHero ? "text-white/85 hover:text-white" : "text-stone hover:text-ink"}`;
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${overHero ? "bg-transparent" : "border-b border-black/5 bg-white shadow-sm"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${overHero ? (scrolled ? "bg-black/25 backdrop-blur-md" : "bg-transparent") : "border-b border-black/5 bg-white shadow-sm"}`}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-10">
         <Link href="/" className={`font-serif text-2xl tracking-wide transition ${overHero ? "text-white" : "text-ink"}`}>{brand}</Link>
         <div className="flex items-center gap-6 text-sm">
