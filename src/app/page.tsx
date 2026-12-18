@@ -43,10 +43,10 @@ export default async function Home() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={HERO_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/60" />
-          <div className="relative mx-auto w-full max-w-6xl px-5 pb-24 pt-10 text-center text-ivory md:px-10">
-            <p className="text-xs uppercase tracking-[0.35em] text-ivory/80">{BRAND}</p>
+          <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-28 text-center text-ivory md:px-10 md:pb-24 md:pt-24">
+            <p className="text-xs uppercase tracking-[0.35em] text-ivory/80">Udaipur · Rajasthan</p>
             <h1 className="mx-auto mt-4 max-w-3xl font-serif text-5xl leading-[1.05] md:text-7xl">{TAGLINE}</h1>
-            <p className="mx-auto mt-5 max-w-xl text-ivory/85">Handpicked private villas with pools, gardens and space for everyone.</p>
+            <p className="mx-auto mt-5 max-w-xl text-ivory/85">Handpicked private villas in the City of Lakes, with pools, gardens and space for everyone.</p>
             <div className="mx-auto mt-10 max-w-5xl text-left">
               <SearchBar locations={places.map((p) => p.name)} />
             </div>
@@ -56,13 +56,14 @@ export default async function Home() {
 
       <section className="border-b border-ink/10 bg-white">
         <div className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-ink/10 px-5 py-8 text-center md:px-10">
-          {[[villas.length, "Private villas"], [places.length, "Destinations"], ["24/7", "Guest support"]].map(([n, l]) => (
-            <div key={l as string}><p className="font-serif text-3xl md:text-4xl">{n}</p><p className="mt-1 text-xs uppercase tracking-[0.15em] text-stone">{l}</p></div>
+          {[[villas.length, "Private villas"], places.length === 1 ? [places[0].name.split(",")[0], "Destination"] : [places.length, "Destinations"], ["24/7", "Guest support"]].map(([n, l]) => (
+            <div key={l as string}><p className="font-serif text-3xl md:text-4xl">{n}</p><p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-stone sm:text-xs sm:tracking-[0.15em]">{l}</p></div>
           ))}
         </div>
       </section>
 
-      {places.length > 0 && (
+      {/* Only worth a section once there is a choice of destinations. */}
+      {places.length > 1 && (
         <section className="mx-auto max-w-7xl px-5 pt-24 md:px-10">
           <p className="text-xs uppercase tracking-[0.3em] text-gold">Destinations</p>
           <h2 className="mt-3 font-serif text-4xl md:text-5xl">Where would you like to go?</h2>
