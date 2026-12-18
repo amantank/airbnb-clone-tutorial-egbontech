@@ -37,8 +37,9 @@ export default async function Home() {
   const places = destinations(villas);
   return (
     <>
-      <section className="relative">
-        <div className="relative flex min-h-[calc(100svh-4rem)] items-center overflow-hidden">
+      {/* -mt-16 pulls the hero under the fixed header so it shows through the transparent bar. */}
+      <section id="hero" className="relative -mt-16">
+        <div className="relative flex min-h-[100svh] items-center overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={HERO_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/60" />
