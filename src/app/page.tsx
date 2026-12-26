@@ -47,7 +47,7 @@ export default async function Home() {
       {/* Showcase: a slow, endless strip of villa photos with frosted captions. */}
       <section className="relative overflow-hidden bg-white py-14 text-white md:py-20">
         {slides.length > 0 && (
-          <div className="group [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto">
+          <div className="group motion-reduce:overflow-x-auto">
             <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-5 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
               {[...slides, ...slides].map((s, i) => (
                 <Link key={i} href={`/villas/${s.v._id}`} aria-hidden={i >= slides.length} tabIndex={i >= slides.length ? -1 : undefined}
