@@ -112,7 +112,7 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
     if (panel === "dates" && focus[1] === which) return setPanel(null);
     setFocus([0, which]); setPanel("dates");
   };
-  const t = compact ? DARK : THEMES.glass;
+  const t = compact || docked ? DARK : THEMES.glass; // docked bars sit on the page, not the video: use the solid look
   const nights = start && end ? nightsBetween(ymd(start), ymd(end)) : 0;
   // Reserve: pick dates first if needed, then the bar unfolds the guest-details form.
   const reserve = () => {
