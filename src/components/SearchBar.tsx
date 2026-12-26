@@ -12,8 +12,13 @@ type Panel = null | "dates" | "guests";
 
 const MAX_GUESTS = 20;
 const seg = "group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-full px-5 py-3 text-left transition-colors duration-200 sm:px-6 sm:py-3.5";
-const lbl = "block text-[10px] font-semibold uppercase tracking-[0.16em] text-stone";
-const val = "mt-0.5 block truncate text-sm text-ink";
+const lbl = "block text-[10px] font-semibold uppercase tracking-[0.16em]";
+const val = "mt-0.5 block truncate text-sm";
+// glass: dark frosted bar with white text, matching the navbar over the hero. light: for pale pages like /villas.
+const THEMES = {
+  glass: { shell: "border-white/15 bg-black/35", open: "border-white/15 bg-black/50", lbl: "text-white/80", val: "text-white", empty: "!text-white/75", icon: "text-[#e2c48f]", hover: "hover:bg-white/10", on: "bg-white/20 ring-1 ring-white/25", div: "bg-white/20", btn: "bg-white text-ink hover:bg-ivory" },
+  light: { shell: "border-ink/5 bg-white", open: "border-ink/5 bg-sand", lbl: "text-stone", val: "text-ink", empty: "!text-stone/70", icon: "text-gold", hover: "hover:bg-ink/[0.05]", on: "bg-white shadow-[0_6px_24px_-8px_rgba(0,0,0,0.25)]", div: "bg-ink/10", btn: "bg-forest text-ivory hover:bg-ink" },
+};
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 
 export default function SearchBar({ locations, values = {}, compact }: Props) {
@@ -42,28 +47,28 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
   }, [panel]);
 
   const openDates = (which: 0 | 1) => { setFocus([0, which]); setPanel("dates"); };
-  const active = (on: boolean) => (on ? "bg-white shadow-[0_6px_24px_-8px_rgba(0,0,0,0.25)]" : "hover:bg-ink/[0.05]");
-  // Frosted glass so the hero video shows through softly; a touch more opaque while a panel is open.
-  const shell = panel ? "bg-sand/85" : "bg-white/75";
+  const t = THEMES[compact ? "light" : "glass"];
+  const active = (on: boolean) => (on ? t.on : t.hover);
+  const L = `${lbl} ${t.lbl}`, V = `${val} ${t.val}`;
 
   return (
     <form
       ref={ref}
       action="/villas"
-      className={`relative grid grid-cols-2 gap-1 border border-white/40 p-1.5 backdrop-blur-xl backdrop-saturate-150 shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)] transition-colors duration-300 lg:flex lg:items-stretch lg:gap-0 ${shell} ${compact ? "rounded-2xl" : "rounded-3xl lg:rounded-full"}`}
+      className={`relative grid grid-cols-2 gap-1 border p-1.5 backdrop-blur-md shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)] transition-colors duration-300 lg:flex lg:items-stretch lg:gap-0 ${panel ? t.open : t.shell} ${compact ? "rounded-2xl" : "rounded-3xl lg:rounded-full"}`}
     >
       {start && end && <><input type="hidden" name="checkIn" value={ymd(start)} /><input type="hidden" name="checkOut" value={ymd(end)} /></>}
       {guests > 0 && <input type="hidden" name="guests" value={guests} />}
 
       {/* Destination: plain text when there is only one, otherwise a styled select. */}
       <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4]`}>
-        <FiMapPin className="shrink-0 text-gold" aria-hidden />
+        <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />
         <div className="min-w-0 flex-1">
-          <span className={lbl}>Destination</span>
+          <span className={L}>Destination</span>
           {locations.length === 1 ? (
-            <span className={val}>{locations[0]}</span>
+            <span className={V}>{locations[0]}</span>
           ) : (
-            <select name="location" defaultValue={values.location ?? ""} className={`${val} w-full cursor-pointer appearance-none bg-transparent outline-none`}>
+            <select name="location" defaultValue={values.location ?? ""} className={`${V} w-full cursor-pointer appearance-none bg-transparent outline-none`}>
               <option value="">Anywhere</option>
               {locations.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
@@ -71,24 +76,24 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
         </div>
       </div>
 
-      <Divider />
+      <Divider className={t.div} />
       <button type="button" onClick={() => openDates(0)} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 0)}`}>
-        <FiCalendar className="shrink-0 text-gold" aria-hidden />
-        <span className="min-w-0"><span className={lbl}>Check-in</span><span className={`${val} ${start ? "" : "text-stone/70"}`}>{start ? format(start, "EEE, d MMM") : "Add date"}</span></span>
+        <FiCalendar className={`shrink-0 ${t.icon}`} aria-hidden />
+        <span className="min-w-0"><span className={L}>Check-in</span><span className={`${V} ${start ? "" : t.empty}`}>{start ? format(start, "EEE, d MMM") : "Add date"}</span></span>
       </button>
-      <Divider />
+      <Divider className={t.div} />
       <button type="button" onClick={() => openDates(1)} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 1)}`}>
-        <FiCalendar className="shrink-0 text-gold" aria-hidden />
-        <span className="min-w-0"><span className={lbl}>Check-out</span><span className={`${val} ${end ? "" : "text-stone/70"}`}>{end ? format(end, "EEE, d MMM") : "Add date"}</span></span>
+        <FiCalendar className={`shrink-0 ${t.icon}`} aria-hidden />
+        <span className="min-w-0"><span className={L}>Check-out</span><span className={`${V} ${end ? "" : t.empty}`}>{end ? format(end, "EEE, d MMM") : "Add date"}</span></span>
       </button>
-      <Divider />
+      <Divider className={t.div} />
       <button type="button" onClick={() => setPanel(panel === "guests" ? null : "guests")} aria-expanded={panel === "guests"} className={`${seg} lg:flex-[0.9] ${active(panel === "guests")}`}>
-        <FiUsers className="shrink-0 text-gold" aria-hidden />
-        <span className="min-w-0"><span className={lbl}>Guests</span><span className={`${val} ${guests ? "" : "text-stone/70"}`}>{guests ? `${guests} guest${guests > 1 ? "s" : ""}` : "Add guests"}</span></span>
+        <FiUsers className={`shrink-0 ${t.icon}`} aria-hidden />
+        <span className="min-w-0"><span className={L}>Guests</span><span className={`${V} ${guests ? "" : t.empty}`}>{guests ? `${guests} guest${guests > 1 ? "s" : ""}` : "Add guests"}</span></span>
       </button>
 
       <div className="flex items-center p-0.5 lg:pl-2">
-        <button className="flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-forest px-7 text-sm font-medium tracking-wide text-ivory shadow-sm transition-all duration-200 hover:bg-ink hover:shadow-md active:scale-[0.97]">
+        <button className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-medium tracking-wide shadow-sm transition-all duration-200 hover:shadow-md ${t.btn} active:scale-[0.97]`}>
           <FiSearch aria-hidden /> Search
         </button>
       </div>
@@ -132,8 +137,8 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
   );
 }
 
-function Divider() {
-  return <span aria-hidden className="hidden w-px self-center bg-ink/10 lg:block lg:h-8" />;
+function Divider({ className }: { className: string }) {
+  return <span aria-hidden className={`hidden w-px self-center lg:block lg:h-8 ${className}`} />;
 }
 
 function Step({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
