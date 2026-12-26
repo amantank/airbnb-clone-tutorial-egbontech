@@ -23,7 +23,6 @@ body { background: var(--color-ivory); color: var(--color-ink); }
 .rdrDayDisabled .rdrDayNumber span { color: #c9c3b8; text-decoration: line-through; }
 
 /* Search bar popovers. Prefixed with .rdrCalendarWrapper so they beat the library CSS, which loads after this file. */
-@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
 .rdrCalendarWrapper .rdrDay:not(.rdrDayPassive):not(.rdrDayDisabled) { cursor: pointer; }
 .rdrCalendarWrapper .rdrDayDisabled { background: transparent; }
 .rdrCalendarWrapper .rdrNextPrevButton { cursor: pointer; pointer-events: auto; width: 36px; height: 36px; border-radius: 9999px; background: transparent; transition: background-color 0.2s; }
@@ -34,3 +33,21 @@ body { background: var(--color-ivory); color: var(--color-ink); }
 /* Month names already head each calendar; hide the duplicate label between the arrows. */
 .rdrCalendarWrapper .rdrMonthAndYearPickers { visibility: hidden; }
 .rdrCalendarWrapper .rdrMonthAndYearWrapper { height: 44px; margin-bottom: -44px; padding: 0; position: relative; z-index: 1; pointer-events: none; }
+/* Calendar on the dark glass panel (home hero). */
+.rdr-dark .rdrCalendarWrapper { color: #fff; background: transparent; }
+.rdr-dark .rdrCalendarWrapper .rdrMonthName { color: #fff; }
+.rdr-dark .rdrCalendarWrapper .rdrWeekDay { color: rgb(255 255 255 / 0.6); }
+.rdr-dark .rdrCalendarWrapper .rdrDayNumber span { color: #fff; }
+.rdr-dark .rdrCalendarWrapper .rdrDayPassive .rdrDayNumber span { color: rgb(255 255 255 / 0.2); }
+.rdr-dark .rdrCalendarWrapper .rdrDayDisabled .rdrDayNumber span { color: rgb(255 255 255 / 0.3); }
+.rdr-dark .rdrCalendarWrapper .rdrDay:not(.rdrDayPassive) .rdrStartEdge ~ .rdrDayNumber span,
+.rdr-dark .rdrCalendarWrapper .rdrDay:not(.rdrDayPassive) .rdrEndEdge ~ .rdrDayNumber span,
+.rdr-dark .rdrCalendarWrapper .rdrDay:not(.rdrDayPassive) .rdrInRange ~ .rdrDayNumber span,
+.rdr-dark .rdrCalendarWrapper .rdrDay:not(.rdrDayPassive) .rdrSelected ~ .rdrDayNumber span { color: var(--color-ink); }
+.rdr-dark .rdrCalendarWrapper .rdrDayToday .rdrDayNumber span:after { background: #e2c48f; }
+.rdr-dark .rdrCalendarWrapper .rdrDayStartPreview,
+.rdr-dark .rdrCalendarWrapper .rdrDayInPreview,
+.rdr-dark .rdrCalendarWrapper .rdrDayEndPreview { border-color: rgb(255 255 255 / 0.7); }
+.rdr-dark .rdrCalendarWrapper .rdrNextPrevButton:hover { background: rgb(255 255 255 / 0.15); }
+.rdr-dark .rdrCalendarWrapper .rdrPprevButton i { border-color: transparent #fff transparent transparent; }
+.rdr-dark .rdrCalendarWrapper .rdrNextButton i { border-color: transparent transparent transparent #fff; }
