@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
 import { DateRange } from "react-date-range";
 import { addDays, eachDayOfInterval, format, parseISO, subDays } from "date-fns";
 import { FiCalendar, FiHome, FiMapPin, FiMinus, FiPlus, FiSearch, FiUsers } from "react-icons/fi";
-import { money } from "@/lib/config";
+import { money, taxOn, TAX_PERCENT } from "@/lib/config";
+import { nightsBetween, overlaps } from "@/lib/booking";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 
@@ -11,7 +14,7 @@ import "react-date-range/dist/theme/default.css";
 // With `villa` it books that villa instead: same bar, GET to its page so the booking form opens prefilled.
 type VillaInfo = { id: string; name: string; price: number; maxGuests: number; blocked: { checkIn: string; checkOut: string }[] };
 type Props = { locations: string[]; values?: { location?: string; checkIn?: string; checkOut?: string; guests?: string }; compact?: boolean; villa?: VillaInfo };
-type Panel = null | "dates" | "guests";
+type Panel = null | "dates" | "guests" | "details";
 
 const MAX_GUESTS = 20;
 const seg = "group relative flex min-w-0 cursor-pointer items-center gap-3 rounded-full px-5 py-3 text-left transition-colors duration-200 sm:px-6 sm:py-3.5";
@@ -26,6 +29,7 @@ const THEMES = {
 // dark: the hero's glass look for pale pages; near-solid ink so it doesn't wash out grey on ivory.
 const DARK = { ...THEMES.glass, shell: "border-white/10 bg-ink/90", open: "border-white/10 bg-ink/95" };
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
+const FIELD = "w-full rounded-xl border border-white/15 bg-white/5 min-w-0 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-[#e2c48f] focus:bg-white/10";
 
 export default function SearchBar({ locations, values = {}, compact, villa }: Props) {
   const ref = useRef<HTMLFormElement>(null);
@@ -36,7 +40,10 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
   const [focus, setFocus] = useState<[number, 0 | 1]>([0, 0]);
   const [start, setStart] = useState<Date | null>(values.checkIn ? parseISO(values.checkIn) : null);
   const [end, setEnd] = useState<Date | null>(values.checkOut ? parseISO(values.checkOut) : null);
-  const [guests, setGuests] = useState(Number(values.guests) || 0);
+  const [guests, setGuests] = useState(Number(values.guests) || (villa ? Math.min(2, villa.maxGuests) : 0));
+  const [contact, setContact] = useState({ name: "", email: "", phone: "", notes: "" }); // kept in state so folding the bar never loses typing
+  const [sending, setSending] = useState(false);
+  const router = useRouter();
   const [twoMonths, setTwoMonths] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -44,9 +51,9 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
   const [contentH, setContentH] = useState(0); // natural height of the calendar / guests content
   const [vh, setVh] = useState(800);
   const [anchorTop, setAnchorTop] = useState(0); // where the bar sat on screen when it was opened
-  const [docked, setDocked] = useState(false); // scrolled past the hero: bar is fixed to the bottom
+  const [docked, setDocked] = useState(!!villa); // fixed to the bottom: always on a villa page, past the hero on home
   const [everDocked, setEverDocked] = useState(false);
-  const dockedRef = useRef(false);
+  const dockedRef = useRef(!!villa);
 
   // The wrapper keeps the closed in-place bar's height, so the bar expands (or docks) over the page instead of pushing it around.
   useLayoutEffect(() => {
@@ -66,7 +73,7 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
   // Hero bar only: once its slot scrolls above the viewport, dock the bar to the bottom of the screen.
   useEffect(() => {
     const wrap = wrapRef.current;
-    if ((compact && !villa) || !wrap) return;
+    if (compact || !wrap) return;
     const io = new IntersectionObserver(([e]) => {
       const d = !e.isIntersecting && e.boundingClientRect.bottom < 0;
       if (d === dockedRef.current) return;
@@ -75,7 +82,7 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
     });
     io.observe(wrap);
     return () => io.disconnect();
-  }, [compact, villa]);
+  }, [compact]);
 
   useEffect(() => {
     const mq = matchMedia("(min-width: 1024px)");
@@ -106,8 +113,27 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
     setFocus([0, which]); setPanel("dates");
   };
   const t = compact ? DARK : THEMES.glass;
+  const nights = start && end ? nightsBetween(ymd(start), ymd(end)) : 0;
+  // Reserve: pick dates first if needed, then the bar unfolds the guest-details form.
+  const reserve = () => {
+    if (!nights) { setFocus([0, start ? 1 : 0]); return setPanel("dates"); }
+    setPanel(panel === "details" ? null : "details");
+  };
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    if (!villa) return; // search mode: plain GET to /villas
+    e.preventDefault();
+    if (panel !== "details") return reserve();
+    const stay = { checkIn: ymd(start!), checkOut: ymd(end!) };
+    if (villa.blocked.some((b) => overlaps(b, stay))) { toast.error("Some of those nights are already booked"); return setPanel("dates"); }
+    setSending(true);
+    const res = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ villaId: villa.id, ...stay, guests, ...contact }) });
+    const json = await res.json().catch(() => ({ error: "Something went wrong" }));
+    setSending(false);
+    if (!res.ok) return toast.error(json.error);
+    router.push(`/booking/${json.id}`);
+  }
   const maxGuests = villa?.maxGuests ?? MAX_GUESTS;
-  // Nights already taken: checkIn .. checkOut-1 (same rule as BookingForm).
+  // Nights already taken: checkIn .. checkOut-1 (the API rejects overlaps too).
   const disabledDates = villa?.blocked.flatMap((b) => eachDayOfInterval({ start: parseISO(b.checkIn), end: subDays(parseISO(b.checkOut), 1) }));
   const active = (on: boolean) => (on ? t.on : t.hover);
   const L = `${lbl} ${t.lbl}`, V = `${val} ${t.val}`;
@@ -127,7 +153,8 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
     <div ref={wrapRef} className="relative z-30" style={rowH ? { height: rowH } : undefined}>
       <form
         ref={ref}
-        action={villa ? `/villas/${villa.id}#book` : "/villas"}
+        action="/villas"
+        onSubmit={submit}
         style={shift ? { transform: `translateY(-${shift}px)` } : undefined}
         className={`${place} isolate flex flex-col transition-[border-radius,box-shadow,transform] ${EASE} ${radius} ${open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
       >
@@ -172,7 +199,7 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
           </button>
 
           <div className="flex items-center p-0.5 lg:pl-2">
-            <button className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-medium tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97] ${t.btn}`}>
+            <button type={villa ? "button" : "submit"} onClick={villa ? reserve : undefined} className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-medium tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97] ${t.btn}`}>
               {villa ? <><FiCalendar aria-hidden /> Reserve</> : <><FiSearch aria-hidden /> Search</>}
             </button>
           </div>
@@ -214,7 +241,26 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
                     <Step className={t.step} label="Fewer guests" disabled={guests <= 0} onClick={() => setGuests(guests - 1)}><FiMinus /></Step>
                     <span className="w-6 text-center tabular-nums">{guests}</span>
                     <Step className={t.step} label="More guests" disabled={guests >= maxGuests} onClick={() => setGuests(guests + 1)}><FiPlus /></Step>
-                    <button type="button" onClick={() => setPanel(null)} className={`ml-2 cursor-pointer rounded-full px-5 py-2 text-sm transition ${t.done}`}>Done</button>
+                    <button type="button" onClick={() => setPanel(villa && nights ? "details" : null)} className={`ml-2 cursor-pointer rounded-full px-5 py-2 text-sm transition ${t.done}`}>{villa && nights ? "Next" : "Done"}</button>
+                  </div>
+                </div>
+              )}
+              {shown === "details" && villa && start && end && (
+                <div className="mx-auto max-w-3xl">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                    <input required value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} placeholder="Full name" autoComplete="name" className={`${FIELD} max-sm:col-span-2`} />
+                    <input required type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} placeholder="Email" autoComplete="email" className={FIELD} />
+                    <input required type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="Phone / WhatsApp" autoComplete="tel" className={FIELD} />
+                    <input value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} placeholder="Special requests (optional)" className={`${FIELD} max-sm:col-span-2`} />
+                  </div>
+                  <div className={`mt-4 space-y-1.5 border-t pt-4 text-sm ${t.rule}`}>
+                    <div className="flex justify-between"><span className={t.sub}>{money(villa.price)} × {nights} night{nights > 1 ? "s" : ""} · {guests} guest{guests > 1 ? "s" : ""}</span><span>{money(villa.price * nights)}</span></div>
+                    {TAX_PERCENT > 0 && <div className="flex justify-between"><span className={t.sub}>Taxes (GST {TAX_PERCENT}%)</span><span>{money(taxOn(villa.price * nights))}</span></div>}
+                    <div className="flex justify-between pt-1 font-semibold"><span>Total</span><span>{money(villa.price * nights + taxOn(villa.price * nights))}</span></div>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
+                    <p className={`text-xs max-sm:hidden ${t.sub}`}>You won&apos;t be charged now. We confirm availability and contact you personally.</p>
+                    <button disabled={sending} className={`cursor-pointer rounded-full px-6 py-2.5 text-sm font-medium transition disabled:opacity-60 ${t.done}`}>{sending ? "Sending request…" : "Request to book"}</button>
                   </div>
                 </div>
               )}
