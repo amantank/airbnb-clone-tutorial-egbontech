@@ -26,8 +26,8 @@ const THEMES = {
   glass: { shell: "border-white/15 bg-black/35", open: "border-white/15 bg-black/55", lbl: "text-white/80", val: "text-white", empty: "!text-white/75", icon: "text-[#e2c48f]", hover: "hover:bg-white/10", on: "bg-white/20 ring-1 ring-white/25", div: "bg-white/20", btn: "bg-white text-ink hover:bg-ivory",
     body: "rdr-dark text-white", sub: "text-white/65", rule: "border-white/15", clear: "text-white/70 hover:bg-white/10 hover:text-white", done: "bg-white text-ink hover:bg-ivory", step: "border-white/30 text-white hover:border-white hover:bg-white hover:text-ink disabled:hover:border-white/30 disabled:hover:bg-transparent disabled:hover:text-white", range: "#f8f5ef" },
 };
-// dark: the hero's glass look for pale pages; near-solid navy so it doesn't wash out grey on ivory.
-const DARK = { ...THEMES.glass, shell: "border-white/10 bg-forest/90", open: "border-white/10 bg-forest/95" };
+// dark: the hero's glass look for pale pages; near-solid ink so it doesn't wash out grey on ivory.
+const DARK = { ...THEMES.glass, shell: "border-white/10 bg-ink/90", open: "border-white/10 bg-ink/95" };
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 const FIELD = "w-full rounded-xl border border-white/15 bg-white/5 min-w-0 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-[#e2c48f] focus:bg-white/10";
 
@@ -112,7 +112,7 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
     if (panel === "dates" && focus[1] === which) return setPanel(null);
     setFocus([0, which]); setPanel("dates");
   };
-  const t = compact || docked ? DARK : THEMES.glass; // docked bars sit on the page, so use the solid navy look
+  const t = compact ? DARK : THEMES.glass;
   const nights = start && end ? nightsBetween(ymd(start), ymd(end)) : 0;
   // Reserve: pick dates first if needed, then the bar unfolds the guest-details form.
   const reserve = () => {

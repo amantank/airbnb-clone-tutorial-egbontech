@@ -57,13 +57,13 @@ export default async function Home() {
       </section>
 
       {/* Showcase: a slow, endless strip of villa photos with frosted captions. */}
-      <section className="relative overflow-hidden bg-forest py-14 text-white md:py-20">
+      <section className="relative overflow-hidden bg-white py-14 text-white md:py-20">
         {slides.length > 0 && (
           <div className="group [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto">
             <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-5 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
               {[...slides, ...slides].map((s, i) => (
                 <Link key={i} href={`/villas/${s.v._id}`} aria-hidden={i >= slides.length} tabIndex={i >= slides.length ? -1 : undefined}
-                  className="group/card relative h-72 w-60 flex-none overflow-hidden rounded-2xl bg-forest sm:h-96 sm:w-80">
+                  className="group/card relative h-72 w-60 flex-none overflow-hidden rounded-2xl bg-ink sm:h-96 sm:w-80">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.photo} alt={i < slides.length ? s.v.name : ""} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover/card:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
@@ -105,7 +105,7 @@ export default async function Home() {
             <p className="text-xs uppercase tracking-[0.3em] text-gold">The Collection</p>
             <h2 className="mt-3 font-serif text-4xl md:text-5xl">Homes worth travelling for</h2>
           </div>
-          <Link href="/villas" className="rounded-full border border-ink px-6 py-2.5 text-sm hover:border-forest hover:bg-forest hover:text-ivory">View all villas</Link>
+          <Link href="/villas" className="rounded-full border border-ink px-6 py-2.5 text-sm hover:bg-ink hover:text-ivory">View all villas</Link>
         </div>
         {villas.length ? (
           <div className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
