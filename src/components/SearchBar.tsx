@@ -31,8 +31,8 @@ const DARK = { ...THEMES.glass, shell: "border-white/10 bg-ink/90", open: "borde
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 // In place on phones: same layout, tighter padding and type.
 const SNUG = "snug max-lg:[&>*]:gap-2.5 max-lg:[&>*]:px-3.5 max-lg:[&>*]:py-2 max-lg:[&_.block.text-sm]:text-[13px]";
-// Docked on phones: a single slim row. Segments drop their icons and padding via the .slim parent.
-const SLIM = "slim max-lg:[&>*]:gap-0 max-lg:[&>*]:px-2.5 max-lg:[&>*]:py-1.5 max-lg:[&_svg.shrink-0]:hidden max-lg:[&_.block.text-sm]:text-xs max-lg:[&_.block.uppercase]:whitespace-nowrap max-lg:[&_.block.uppercase]:tracking-[0.1em]";
+// Docked on phones: a single slim row of icon + one line per field (labels hidden) via the .slim parent.
+const SLIM = "slim max-lg:[&>*]:gap-0 max-lg:[&>*]:px-2.5 max-lg:[&>*]:py-1.5 max-lg:[&>*]:gap-2 max-lg:[&_svg.cal]:hidden max-lg:[&_.block.uppercase]:hidden max-lg:[&_.block.text-sm]:mt-0 max-lg:[&_.block.text-sm]:text-[13px]";
 const FIELD = "w-full rounded-xl border border-white/15 bg-white/5 min-w-0 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-[#e2c48f] focus:bg-white/10";
 
 export default function SearchBar({ locations, values = {}, compact, villa, floating }: Props) {
@@ -116,7 +116,9 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
     if (panel === "dates" && focus[1] === which) return setPanel(null);
     setFocus([0, which]); setPanel("dates");
   };
-  const t = compact || docked ? DARK : THEMES.glass; // docked bars sit on the page, not the video: use the solid look
+  const t = compact || docked ? DARK : THEMES.glass;
+  // Slim phone bar hides labels, so empty values name the field instead.
+  const ph = (short: string, long: string) => (docked ? <><span className="lg:hidden">{short}</span><span className="max-lg:hidden">{long}</span></> : long); // docked bars sit on the page, not the video: use the solid look
   const nights = start && end ? nightsBetween(ymd(start), ymd(end)) : 0;
   // Reserve: pick dates first if needed, then the bar unfolds the guest-details form.
   const reserve = () => {
@@ -167,7 +169,7 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
         {start && end && <><input type="hidden" name="checkIn" value={ymd(start)} /><input type="hidden" name="checkOut" value={ymd(end)} /></>}
         {guests > 0 && <input type="hidden" name="guests" value={guests} />}
 
-        <div ref={rowRef} className={`grid gap-1 lg:flex lg:items-stretch lg:gap-0 lg:p-1.5 ${docked ? `grid-cols-[1fr_1fr_1fr_auto] p-1 ${SLIM}` : `grid-cols-2 p-1 ${SNUG}`}`}>
+        <div ref={rowRef} className={`grid gap-1 lg:flex lg:items-stretch lg:gap-0 lg:p-1.5 ${docked ? `grid-cols-[1fr_1fr_auto_auto] p-1 ${SLIM}` : `grid-cols-2 p-1 ${SNUG}`}`}>
           {/* Destination: plain text when there is only one, otherwise a styled select. */}
           <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4] ${docked ? "max-lg:hidden" : ""}`}>
             {villa ? <FiHome className={`shrink-0 ${t.icon}`} aria-hidden /> : <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />}
@@ -187,19 +189,19 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
           </div>
 
           <Divider className={t.div} />
-          <button type="button" onClick={() => openDates(0)} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 0)}`}>
-            <FiCalendar className={`shrink-0 ${t.icon}`} aria-hidden />
-            <span className="min-w-0"><span className={L}>Check-in</span><span className={`${V} ${start ? "" : t.empty}`}>{start ? format(start, docked ? "d MMM" : "EEE, d MMM") : "Add date"}</span></span>
+          <button type="button" onClick={() => openDates(0)} aria-label={`Check-in${start ? `: ${format(start, "d MMM")}` : ""}`} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 0)}`}>
+            <FiCalendar className={`cal shrink-0 ${t.icon}`} aria-hidden />
+            <span className="min-w-0"><span className={L}>Check-in</span><span className={`${V} ${start ? "" : t.empty}`}>{start ? format(start, docked ? "d MMM" : "EEE, d MMM") : ph("From", "Add date")}</span></span>
           </button>
           <Divider className={t.div} />
-          <button type="button" onClick={() => openDates(1)} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 1)}`}>
-            <FiCalendar className={`shrink-0 ${t.icon}`} aria-hidden />
-            <span className="min-w-0"><span className={L}>Check-out</span><span className={`${V} ${end ? "" : t.empty}`}>{end ? format(end, docked ? "d MMM" : "EEE, d MMM") : "Add date"}</span></span>
+          <button type="button" onClick={() => openDates(1)} aria-label={`Check-out${end ? `: ${format(end, "d MMM")}` : ""}`} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 1)}`}>
+            <FiCalendar className={`cal shrink-0 ${t.icon}`} aria-hidden />
+            <span className="min-w-0"><span className={L}>Check-out</span><span className={`${V} ${end ? "" : t.empty}`}>{end ? format(end, docked ? "d MMM" : "EEE, d MMM") : ph("To", "Add date")}</span></span>
           </button>
           <Divider className={t.div} />
-          <button type="button" onClick={() => setPanel(panel === "guests" ? null : "guests")} aria-expanded={panel === "guests"} className={`${seg} lg:flex-[0.9] ${active(panel === "guests")}`}>
+          <button type="button" onClick={() => setPanel(panel === "guests" ? null : "guests")} aria-label={`Guests${guests ? `: ${guests}` : ""}`} aria-expanded={panel === "guests"} className={`${seg} lg:flex-[0.9] ${active(panel === "guests")}`}>
             <FiUsers className={`shrink-0 ${t.icon}`} aria-hidden />
-            <span className="min-w-0"><span className={L}>Guests</span><span className={`${V} ${guests ? "" : t.empty}`}>{guests ? `${guests} guest${guests > 1 ? "s" : ""}` : "Add guests"}</span></span>
+            <span className="min-w-0"><span className={L}>Guests</span><span className={`${V} ${guests ? "" : t.empty}`}>{guests ? ph(String(guests), `${guests} guest${guests > 1 ? "s" : ""}`) : ph("", "Add guests")}</span></span>
           </button>
 
           <div className="flex items-center p-0.5 lg:pl-2">
