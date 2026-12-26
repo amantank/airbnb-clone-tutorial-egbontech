@@ -9,7 +9,7 @@ import { nightsBetween, overlaps } from "@/lib/booking";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 
-type Props = { villaId: string; price: number; maxGuests: number; blocked: { checkIn: string; checkOut: string }[]; initial?: { checkIn?: string; checkOut?: string } };
+type Props = { villaId: string; price: number; maxGuests: number; blocked: { checkIn: string; checkOut: string }[]; initial?: { checkIn?: string; checkOut?: string; guests?: string } };
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 const field = "w-full rounded-sm border border-ink/15 bg-ivory/40 px-3 py-2.5 text-sm outline-none focus:border-gold";
 
@@ -55,7 +55,7 @@ export default function BookingForm({ villaId, price, maxGuests, blocked, initia
         <div className="rounded-sm border border-ink/10 p-3"><p className="text-xs uppercase tracking-wider text-stone">Check-out</p>{nights ? format(range.endDate!, "d MMM yyyy") : "—"}</div>
       </div>
       <label className="block text-xs uppercase tracking-wider text-stone">Guests
-        <select name="guests" className={`${field} mt-1 normal-case tracking-normal text-ink`} defaultValue={Math.min(2, maxGuests)}>
+        <select name="guests" className={`${field} mt-1 normal-case tracking-normal text-ink`} defaultValue={Math.min(Number(initial?.guests) || 2, maxGuests)}>
           {Array.from({ length: maxGuests }, (_, i) => <option key={i} value={i + 1}>{i + 1} guest{i ? "s" : ""}</option>)}
         </select>
       </label>
