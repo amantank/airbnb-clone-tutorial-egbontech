@@ -18,26 +18,34 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${cormorant.variable} ${inter.variable} font-sans antialiased`}>
         <Header brand={BRAND} />
         <main className="pt-16">{children}</main>
-        <footer id="contact" className="mt-24 bg-forest text-ivory/80">
-          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-3 md:px-10">
+        <footer id="contact" className="mt-12 bg-forest text-ivory/70">
+          <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-12 pt-16 sm:grid-cols-2 md:px-10 lg:grid-cols-[2fr_1fr_1fr_1fr]">
             <div>
               <p className="font-serif text-3xl text-ivory">{BRAND}</p>
-              <p className="mt-3 max-w-xs text-sm leading-relaxed">{TAGLINE}</p>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed">{TAGLINE}. Handpicked private homes in the City of Lakes.</p>
             </div>
-            <div className="text-sm leading-7">
-              <p className="mb-2 text-xs uppercase tracking-[0.2em] text-gold">Reservations</p>
-              {CONTACT.phone && <p><a href={`tel:${CONTACT.phone}`} className="hover:text-ivory">{CONTACT.phone}</a></p>}
-              {CONTACT.email && <p><a href={`mailto:${CONTACT.email}`} className="hover:text-ivory">{CONTACT.email}</a></p>}
-              {CONTACT.whatsapp && <p><a href={`https://wa.me/${CONTACT.whatsapp.replace(/\D/g, "")}`} className="hover:text-ivory">WhatsApp us</a></p>}
-              {!CONTACT.phone && !CONTACT.email && !CONTACT.whatsapp && <p>Request a booking on any villa page and our team will be in touch within hours.</p>}
-            </div>
-            <div className="text-sm leading-7">
-              <p className="mb-2 text-xs uppercase tracking-[0.2em] text-gold">Explore</p>
-              <p><Link href="/villas" className="hover:text-ivory">All villas</Link></p>
-              <p><Link href="/#how" className="hover:text-ivory">How it works</Link></p>
+            <FooterCol title="Explore">
+              <Link href="/villas" className="transition hover:text-ivory">All villas</Link>
+              <Link href="/#villas" className="transition hover:text-ivory">The collection</Link>
+            </FooterCol>
+            <FooterCol title="Reservations">
+              {CONTACT.phone && <a href={`tel:${CONTACT.phone}`} className="transition hover:text-ivory">{CONTACT.phone}</a>}
+              {CONTACT.email && <a href={`mailto:${CONTACT.email}`} className="transition hover:text-ivory">{CONTACT.email}</a>}
+              {CONTACT.whatsapp && <a href={`https://wa.me/${CONTACT.whatsapp.replace(/\D/g, "")}`} className="transition hover:text-ivory">WhatsApp us</a>}
+              {!CONTACT.phone && !CONTACT.email && !CONTACT.whatsapp && <span>Request on any villa page; we reply within hours.</span>}
+            </FooterCol>
+            <FooterCol title="Location">
+              <span>Udaipur, Rajasthan</span>
+              <span>India</span>
+            </FooterCol>
+          </div>
+          {/* Extra bottom padding keeps the line clear of the bottom-docked booking bar. */}
+          <div className="border-t border-white/10">
+            <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 pb-32 pt-6 text-xs text-ivory/50 sm:flex-row sm:items-center sm:justify-between md:px-10">
+              <p>© {new Date().getFullYear()} {BRAND}. All rights reserved.</p>
+              <p className="tracking-[0.2em] uppercase">Udaipur · Rajasthan</p>
             </div>
           </div>
-          <p className="border-t border-white/10 py-6 text-center text-xs text-ivory/50">© {new Date().getFullYear()} {BRAND}. All rights reserved.</p>
         </footer>
         {CONTACT.whatsapp && (
           <a href={`https://wa.me/${CONTACT.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"
@@ -48,5 +56,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Toaster position="top-center" />
       </body>
     </html>
+  );
+}
+
+function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-[0.2em] text-gold">{title}</p>
+      <div className="mt-4 flex flex-col gap-2.5 text-sm">{children}</div>
+    </div>
   );
 }
