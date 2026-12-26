@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { listVillas, type Villa } from "@/lib/db";
 import { BRAND, TAGLINE, money } from "@/lib/config";
 import VillaCard, { PLACEHOLDER } from "@/components/VillaCard";
@@ -53,8 +54,7 @@ export default async function Home() {
               {[...slides, ...slides].map((s, i) => (
                 <Link key={i} href={`/villas/${s.v._id}`} aria-hidden={i >= slides.length} tabIndex={i >= slides.length ? -1 : undefined}
                   className="group/card relative h-72 w-60 flex-none overflow-hidden rounded-2xl bg-ink sm:h-96 sm:w-80">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.photo} alt={i < slides.length ? s.v.name : ""} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover/card:scale-105" />
+                  <Image src={s.photo} alt={i < slides.length ? s.v.name : ""} fill sizes="(min-width: 640px) 320px, 240px" className="h-full w-full object-cover transition duration-700 group-hover/card:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                   <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/15 bg-black/50 px-4 py-3 sm:bg-black/30 sm:backdrop-blur-xl">
                     <p className="font-serif text-xl leading-tight">{s.v.name}</p>
@@ -75,8 +75,7 @@ export default async function Home() {
           <div className="mt-10 flex snap-x gap-5 overflow-x-auto pb-4">
             {places.map((p) => (
               <Link key={p.name} href={`/villas?location=${encodeURIComponent(p.name)}`} className="group relative h-80 w-64 flex-none snap-start overflow-hidden rounded-xl bg-sand">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.photo || "/images/villas/house-of-tree-1.jpg"} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <Image src={p.photo || PLACEHOLDER} alt="" fill sizes="256px" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                 <div className="absolute bottom-0 p-5 text-ivory">
                   <p className="font-serif text-2xl">{p.name}</p>
