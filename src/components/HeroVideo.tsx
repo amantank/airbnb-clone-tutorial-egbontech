@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 // Poster paints first; the full-quality video is only requested after the page has loaded,
 // so it never competes with the page itself. Skipped for reduced-motion and data-saver users.
@@ -19,8 +20,7 @@ export default function HeroVideo({ src, mobileSrc, poster }: { src: string; mob
 
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={poster} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+      <Image src={poster} alt="" fill priority sizes="100vw" className="object-cover" />
       <video
         ref={ref}
         muted

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { LuChevronLeft, LuChevronRight, LuGrid2X2, LuPlay, LuX } from "react-icons/lu";
 
 type Media = { src: string; video?: boolean };
@@ -20,7 +21,7 @@ export default function Gallery({ name, photos, videos = [] }: { name: string; p
         style={mosaic ? undefined : { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {media.slice(0, 5).map((m, i) => (
           <button key={m.src} onClick={() => setOpen(i)} className={`group relative overflow-hidden bg-sand ${mosaic && i === 0 ? "col-span-2 row-span-2" : ""}`} aria-label={`Open ${m.video ? "video" : "photo"} ${i + 1} of ${n}`}>
-            <Thumb m={m} alt={`${name} ${i + 1}`} className="transition duration-500 group-hover:scale-105" />
+            <Thumb m={m} alt={`${name} ${i + 1}`} lazy={i > 0} sizes={mosaic && i > 0 ? "25vw" : "(min-width: 768px) 50vw, 100vw"} className="transition duration-500 group-hover:scale-105" />
           </button>
         ))}
         <div className="absolute bottom-2.5 right-2.5 flex gap-2 md:bottom-4 md:right-4">
@@ -38,11 +39,10 @@ export default function Gallery({ name, photos, videos = [] }: { name: string; p
   );
 }
 
-function Thumb({ m, alt, className = "", lazy }: { m: Media; alt: string; className?: string; lazy?: boolean }) {
+function Thumb({ m, alt, className = "", lazy, sizes }: { m: Media; alt: string; className?: string; lazy?: boolean; sizes: string }) {
   const cls = `h-full w-full object-cover ${className}`;
   if (!m.video) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={m.src} alt={alt} loading={lazy ? "lazy" : undefined} className={cls} />;
+    return <Image src={m.src} alt={alt} fill sizes={sizes} priority={!lazy} className={cls} />;
   }
   return (
     <>
@@ -105,8 +105,7 @@ function Viewer({ media, i, name, close, go }: { media: Media[]; i: number; name
         {media.map((t, j) => (
           <button key={t.src} onClick={() => go(j - i)} aria-label={`Show ${j + 1}`}
             className={`relative h-14 w-20 flex-none overflow-hidden rounded ${j === i ? "ring-2 ring-white" : "opacity-50 hover:opacity-100"}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={t.video ? t.src.replace(/\.mp4$/, ".jpg") : t.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <Image src={t.video ? t.src.replace(/\.mp4$/, ".jpg") : t.src} alt="" fill sizes="80px" className="object-cover" />
             {t.video && <LuPlay className="absolute inset-0 m-auto text-white" />}
           </button>
         ))}
