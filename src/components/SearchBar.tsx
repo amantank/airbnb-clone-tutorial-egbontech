@@ -28,6 +28,10 @@ const THEMES = {
 };
 // dark: the hero's glass look for pale pages; near-solid ink so it doesn't wash out grey on ivory.
 const DARK = { ...THEMES.glass, shell: "border-white/10 bg-ink/90", open: "border-white/10 bg-ink/95" };
+const FIELD_LIGHT = "w-full rounded-xl border border-ink/15 bg-white min-w-0 px-4 py-2.5 text-sm text-ink outline-none transition placeholder:text-stone focus:border-ink";
+// light: the villa page's booking card on desktop, one white surface with ink text (like the big listing sites).
+const LIGHT = { shell: "border-ink/10 bg-white", open: "border-ink/10 bg-white", lbl: "text-ink", val: "text-ink", empty: "!text-stone", icon: "text-gold", hover: "hover:bg-ink/[0.04]", on: "bg-ink/[0.04] !border-ink", div: "bg-ink/10", btn: "bg-ink text-ivory hover:bg-ink/90",
+  body: "text-ink", sub: "text-stone", rule: "border-ink/10", clear: "text-stone hover:bg-ink/5 hover:text-ink", done: "bg-ink text-ivory hover:bg-ink/90", step: "border-ink/25 text-ink hover:border-ink hover:bg-ink hover:text-ivory disabled:hover:border-ink/25 disabled:hover:bg-transparent disabled:hover:text-ink", range: "#1c1b19" };
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 // In place on phones: same layout, tighter padding and type.
 const SNUG = "snug max-lg:[&>*]:gap-2.5 max-lg:[&>*]:px-3.5 max-lg:[&>*]:py-2 max-lg:[&_.block.text-sm]:text-[13px]";
@@ -116,7 +120,8 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
     if (panel === "dates" && focus[1] === which) return setPanel(null);
     setFocus([0, which]); setPanel("dates");
   };
-  const t = compact || docked ? DARK : THEMES.glass;
+  const t = card ? LIGHT : compact || docked ? DARK : THEMES.glass;
+  const field = card ? FIELD_LIGHT : FIELD;
   // Slim phone bar hides labels, so empty values name the field instead.
   const ph = (short: string, long: string) => (docked ? <><span className="lg:hidden">{short}</span><span className="max-lg:hidden">{long}</span></> : long); // docked bars sit on the page, not the video: use the solid look
   const nights = start && end ? nightsBetween(ymd(start), ymd(end)) : 0;
@@ -156,20 +161,21 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
     : `${rowH ? "absolute inset-x-0 top-0" : "relative"} ${everDocked ? "animate-[fadein_400ms_ease-out]" : ""}`;
 
   return (
-    <div ref={wrapRef} className="relative z-30" style={rowH ? { height: rowH } : undefined}>
+    <div ref={wrapRef} className="relative z-30" style={rowH && !card ? { height: rowH } : undefined}>
       <form
         ref={ref}
         action="/villas"
         onSubmit={submit}
         style={shift ? { transform: `translateY(-${shift}px)` } : undefined}
-        className={`${place} isolate flex flex-col transition-[border-radius,box-shadow,transform] ${EASE} ${radius} ${open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : card ? "" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
+        className={`${place} isolate flex flex-col transition-[border-radius,box-shadow,transform] ${EASE} ${radius} ${card ? "shadow-[0_6px_16px_rgba(0,0,0,0.06)]" : open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
       >
         {/* One frosted surface behind the bar and its expanded area, so they read as a single piece. */}
         <span aria-hidden className={`absolute inset-0 -z-10 rounded-[inherit] border transition-colors ${docked ? "lg:backdrop-blur-xl" : "backdrop-blur-xl"} ${EASE} ${open || docked ? t.open : t.shell}`} />
         {start && end && <><input type="hidden" name="checkIn" value={ymd(start)} /><input type="hidden" name="checkOut" value={ymd(end)} /></>}
         {guests > 0 && <input type="hidden" name="guests" value={guests} />}
 
-        <div ref={rowRef} className={`grid gap-1 ${card ? "grid-cols-2 p-1.5" : "lg:flex lg:items-stretch lg:gap-0 lg:p-1.5"} ${card ? "" : docked ? `grid-cols-[1fr_1fr_auto_auto] p-1 ${SLIM}` : `grid-cols-2 p-1 ${SNUG}`}`}>
+        {card && villa && <p className="px-6 pt-6 pb-4 text-[15px]"><span className="text-2xl font-semibold">{money(villa.price)}</span> <span className="text-stone">night</span></p>}
+        <div ref={rowRef} className={`grid gap-1 ${card ? "grid-cols-2 gap-2 px-6 pb-2 [&>button]:!rounded-xl [&>button]:border [&>button]:border-ink/15 [&>button:nth-of-type(3)]:col-span-2 [&>div:last-child]:col-span-2 [&>div:last-child]:p-0 [&>div:last-child]:pt-2" : "lg:flex lg:items-stretch lg:gap-0 lg:p-1.5"} ${card ? "" : docked ? `grid-cols-[1fr_1fr_auto_auto] p-1 ${SLIM}` : `grid-cols-2 p-1 ${SNUG}`}`}>
           {/* Destination: plain text when there is only one, otherwise a styled select. */}
           <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4] ${docked ? "max-lg:hidden" : ""} ${card ? "!hidden" : ""}`}>
             {villa ? <FiHome className={`shrink-0 ${t.icon}`} aria-hidden /> : <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />}
@@ -205,7 +211,7 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
           </button>
 
           <div className="flex items-center p-0.5 lg:pl-2">
-            <button type={villa ? "button" : "submit"} onClick={villa ? reserve : undefined} className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-medium max-lg:[.slim_&]:min-h-10 max-lg:[.slim_&]:px-3.5 max-lg:[.snug_&]:min-h-10 tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97] ${t.btn}`}>
+            <button type={villa ? "button" : "submit"} onClick={villa ? reserve : undefined} className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 ${card ? "rounded-xl" : "rounded-full"} px-7 text-sm font-medium max-lg:[.slim_&]:min-h-10 max-lg:[.slim_&]:px-3.5 max-lg:[.snug_&]:min-h-10 tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97] ${t.btn}`}>
               {villa ? <><FiCalendar aria-hidden /> <span className="max-lg:[.slim_&]:sr-only">Reserve</span></> : <><FiSearch aria-hidden /> <span className="max-lg:[.slim_&]:sr-only">Search</span></>}
             </button>
           </div>
@@ -253,19 +259,19 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
               )}
               {shown === "details" && villa && start && end && (
                 <div className="mx-auto max-w-3xl">
-                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    <input required value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} placeholder="Full name" autoComplete="name" className={`${FIELD} max-sm:col-span-2`} />
-                    <input required type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} placeholder="Email" autoComplete="email" className={FIELD} />
-                    <input required type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="Phone / WhatsApp" autoComplete="tel" className={FIELD} />
-                    <input value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} placeholder="Special requests (optional)" className={`${FIELD} max-sm:col-span-2`} />
+                  <div className={`grid gap-2.5 sm:gap-3 ${card ? "grid-cols-1 [&>*]:!col-span-1" : "grid-cols-2"}`}>
+                    <input required value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} placeholder="Full name" autoComplete="name" className={`${field} max-sm:col-span-2`} />
+                    <input required type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} placeholder="Email" autoComplete="email" className={field} />
+                    <input required type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="Phone / WhatsApp" autoComplete="tel" className={field} />
+                    <input value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} placeholder="Special requests (optional)" className={`${field} max-sm:col-span-2`} />
                   </div>
                   <div className={`mt-4 space-y-1.5 border-t pt-4 text-sm ${t.rule}`}>
                     <div className="flex justify-between"><span className={t.sub}>{money(villa.price)} × {nights} night{nights > 1 ? "s" : ""} · {guests} guest{guests > 1 ? "s" : ""}</span><span>{money(villa.price * nights)}</span></div>
                     {TAX_PERCENT > 0 && <div className="flex justify-between"><span className={t.sub}>Taxes (GST {TAX_PERCENT}%)</span><span>{money(taxOn(villa.price * nights))}</span></div>}
                     <div className="flex justify-between pt-1 font-semibold"><span>Total</span><span>{money(villa.price * nights + taxOn(villa.price * nights))}</span></div>
                   </div>
-                  <div className="mt-4 flex items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
-                    <p className={`text-xs max-sm:hidden ${t.sub}`}>You won&apos;t be charged now. We confirm availability and contact you personally.</p>
+                  <div className={`mt-4 flex items-center justify-between gap-3 ${card ? "flex-col items-stretch" : "max-sm:flex-col max-sm:items-stretch"}`}>
+                    <p className={`text-xs max-sm:hidden ${card ? "order-last text-center" : ""} ${t.sub}`}>You won&apos;t be charged now. We confirm availability and contact you personally.</p>
                     <button disabled={sending} className={`cursor-pointer rounded-full px-6 py-2.5 text-sm font-medium transition disabled:opacity-60 ${t.done}`}>{sending ? "Sending request…" : "Request to book"}</button>
                   </div>
                 </div>
@@ -274,6 +280,7 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
             </div>
           </div>
         </div>
+        {card && panel !== "details" && <p className="px-6 pt-2 pb-5 text-center text-sm text-stone">You won&apos;t be charged yet</p>}
       </form>
     </div>
   );
