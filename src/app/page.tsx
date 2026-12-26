@@ -35,9 +35,9 @@ export default async function Home() {
           <HeroVideo src={HERO_VIDEO} mobileSrc={HERO_VIDEO_MOBILE} poster={HERO_POSTER} />
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
           <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-28 text-center text-ivory md:px-10 md:pb-24 md:pt-24">
-            <p className="text-xs uppercase tracking-[0.35em] text-ivory/80">Udaipur · Rajasthan</p>
-            <h1 className="mx-auto mt-4 max-w-3xl font-serif text-5xl leading-[1.05] md:text-7xl">{TAGLINE}</h1>
-            <p className="mx-auto mt-5 max-w-xl text-ivory/85">Handpicked private villas in the City of Lakes, with pools, gardens and space for everyone.</p>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-ivory/80 sm:text-xs sm:tracking-[0.35em]">Udaipur · Rajasthan</p>
+            <h1 className="mx-auto mt-3 max-w-3xl font-serif text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-7xl">{TAGLINE}</h1>
+            <p className="mx-auto mt-4 max-w-xl text-sm text-ivory/85 sm:mt-5 sm:text-base">Handpicked private villas in the City of Lakes, with pools, gardens and space for everyone.</p>
             <div className="mx-auto mt-10 max-w-5xl text-left">
               <SearchBar locations={places.map((p) => p.name)} />
             </div>
