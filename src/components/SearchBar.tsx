@@ -35,15 +35,44 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
   const [end, setEnd] = useState<Date | null>(values.checkOut ? parseISO(values.checkOut) : null);
   const [guests, setGuests] = useState(Number(values.guests) || 0);
   const [twoMonths, setTwoMonths] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [rowNow, setRowNow] = useState(0); // current bar height (shrinks when docked on phones)
+  const [contentH, setContentH] = useState(0); // natural height of the calendar / guests content
+  const [vh, setVh] = useState(800);
+  const [anchorTop, setAnchorTop] = useState(0); // where the bar sat on screen when it was opened
+  const [docked, setDocked] = useState(false); // scrolled past the hero: bar is fixed to the bottom
+  const [everDocked, setEverDocked] = useState(false);
+  const dockedRef = useRef(false);
 
-  // The wrapper keeps the closed bar's height, so the bar expands over the page instead of pushing it around.
+  // The wrapper keeps the closed in-place bar's height, so the bar expands (or docks) over the page instead of pushing it around.
   useLayoutEffect(() => {
-    const row = rowRef.current;
-    if (!row) return;
-    const ro = new ResizeObserver(() => setRowH(row.offsetHeight));
-    ro.observe(row);
-    return () => ro.disconnect();
+    const row = rowRef.current, body = bodyRef.current;
+    if (!row || !body) return;
+    const ro = new ResizeObserver(() => {
+      setRowNow(row.offsetHeight);
+      if (!dockedRef.current) setRowH(row.offsetHeight);
+      setContentH(body.offsetHeight);
+    });
+    ro.observe(row); ro.observe(body);
+    const onResize = () => setVh(window.innerHeight);
+    onResize(); window.addEventListener("resize", onResize);
+    return () => { ro.disconnect(); window.removeEventListener("resize", onResize); };
   }, []);
+
+  // Hero bar only: once its slot scrolls above the viewport, dock the bar to the bottom of the screen.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (compact || !wrap) return;
+    const io = new IntersectionObserver(([e]) => {
+      const d = !e.isIntersecting && e.boundingClientRect.bottom < 0;
+      if (d === dockedRef.current) return;
+      dockedRef.current = d; setDocked(d); setPanel(null);
+      if (d) setEverDocked(true);
+    });
+    io.observe(wrap);
+    return () => io.disconnect();
+  }, [compact]);
 
   useEffect(() => {
     const mq = matchMedia("(min-width: 1024px)");
@@ -53,6 +82,11 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
   }, []);
 
   useEffect(() => { if (panel) setShown(panel); }, [panel]);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (panel && !wasOpen.current && wrapRef.current) setAnchorTop(wrapRef.current.getBoundingClientRect().top);
+    wasOpen.current = panel !== null;
+  }, [panel]);
 
   useEffect(() => {
     if (!panel) return;
@@ -73,22 +107,32 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
   const L = `${lbl} ${t.lbl}`, V = `${val} ${t.val}`;
   const open = panel !== null;
   const radius = compact ? "rounded-2xl" : open ? "rounded-[28px]" : "rounded-[28px] lg:rounded-[40px]";
+  // Fit on screen: cap the expanded height to the space between navbar and screen edge,
+  // and in the hero slide the bar up just enough (never under the navbar) for it all to show.
+  const NAV = 80, GAP = 16;
+  const maxH = Math.max(160, vh - NAV - GAP - rowNow - (docked ? GAP : 0));
+  const h = open ? Math.min(contentH, maxH) : 0;
+  const shift = !docked && open && !compact ? Math.min(Math.max(0, anchorTop + rowNow + h - (vh - GAP)), Math.max(0, anchorTop - NAV)) : 0;
+  const place = docked
+    ? "fixed inset-x-3 bottom-3 z-50 mx-auto max-w-5xl sm:inset-x-6 sm:bottom-6 animate-[dockin_500ms_cubic-bezier(0.16,1,0.3,1)]"
+    : `${rowH ? "absolute inset-x-0 top-0" : "relative"} ${everDocked ? "animate-[fadein_400ms_ease-out]" : ""}`;
 
   return (
-    <div className="relative z-30" style={rowH ? { height: rowH } : undefined}>
+    <div ref={wrapRef} className="relative z-30" style={rowH ? { height: rowH } : undefined}>
       <form
         ref={ref}
         action="/villas"
-        className={`${rowH ? "absolute inset-x-0 top-0" : "relative"} isolate transition-[border-radius,box-shadow] ${EASE} ${radius} ${open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
+        style={shift ? { transform: `translateY(-${shift}px)` } : undefined}
+        className={`${place} isolate flex flex-col transition-[border-radius,box-shadow,transform] ${EASE} ${radius} ${open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
       >
         {/* One frosted surface behind the bar and its expanded area, so they read as a single piece. */}
-        <span aria-hidden className={`absolute inset-0 -z-10 rounded-[inherit] border backdrop-blur-xl transition-colors ${EASE} ${open ? t.open : t.shell}`} />
+        <span aria-hidden className={`absolute inset-0 -z-10 rounded-[inherit] border backdrop-blur-xl transition-colors ${EASE} ${open || docked ? t.open : t.shell}`} />
         {start && end && <><input type="hidden" name="checkIn" value={ymd(start)} /><input type="hidden" name="checkOut" value={ymd(end)} /></>}
         {guests > 0 && <input type="hidden" name="guests" value={guests} />}
 
         <div ref={rowRef} className="grid grid-cols-2 gap-1 p-1.5 lg:flex lg:items-stretch lg:gap-0">
           {/* Destination: plain text when there is only one, otherwise a styled select. */}
-          <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4]`}>
+          <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4] ${docked ? "max-lg:hidden" : ""}`}>
             <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />
             <div className="min-w-0 flex-1">
               <span className={L}>Destination</span>
@@ -126,10 +170,12 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
           </div>
         </div>
 
-        {/* Expanding area: grid rows 0fr -> 1fr animates to the content's real height, both ways. */}
-        <div aria-hidden={!open} className={`grid transition-[grid-template-rows] ${EASE} ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-          <div className="min-h-0 overflow-hidden">
-            <div className={`${t.body} border-t ${t.rule} mx-4 pb-4 pt-4 transition-[opacity,transform] ${EASE} sm:mx-6 sm:pb-6 ${open ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"}`}>
+        {/* Expanding area: its height animates to the measured content height, so opening, closing and
+            switching between calendar and guests all glide. Docked at the bottom, it sits above the bar and grows upward. */}
+        <div aria-hidden={!open} style={{ height: h }} className={`overflow-hidden transition-[height] ${EASE} ${docked ? "order-first" : ""}`}>
+          <div style={{ maxHeight: maxH }} className="overflow-y-auto overscroll-contain">
+            <div ref={bodyRef} className={`${t.body} ${docked ? "border-b" : "border-t"} ${t.rule} mx-4 py-4 transition-[opacity,transform] ${EASE} sm:mx-6 sm:py-6 ${open ? "translate-y-0 opacity-100" : `pointer-events-none opacity-0 ${docked ? "translate-y-2" : "-translate-y-2"}`}`}>
+              <div key={shown ?? "none"} className="animate-[fadein_350ms_ease-out]">
               {shown === "dates" && (
                 <>
                   <div className="mx-auto max-w-3xl">
@@ -164,6 +210,7 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
                   </div>
                 </div>
               )}
+              </div>
             </div>
           </div>
         </div>
