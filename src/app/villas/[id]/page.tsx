@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { blockedRanges, getVilla } from "@/lib/db";
 import type { Metadata } from "next";
-import { BRAND, money } from "@/lib/config";
-import BookingForm from "@/components/BookingForm";
+import { BRAND } from "@/lib/config";
 import { PLACEHOLDER } from "@/components/VillaCard";
 import Gallery from "@/components/Gallery";
 import SearchBar from "@/components/SearchBar";
@@ -34,12 +33,7 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
 
       <Gallery name={v.name} photos={photos} videos={v.videos} />
 
-      {/* Same expanding bar as the home page, booking this villa; docks to the bottom once scrolled past. */}
-      <div className="mt-8">
-        <SearchBar compact locations={[v.location]} values={q} villa={{ id: v._id, name: v.name, price: v.price, maxGuests: v.guests, blocked }} />
-      </div>
-
-      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="mt-14 max-w-3xl">
         <div>
           <div className="flex flex-wrap gap-8 border-y border-ink/10 py-6 text-sm">
             <span className="flex items-center gap-2"><LuUsers className="text-gold" /> Up to {v.guests} guests</span>
@@ -67,14 +61,10 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
           <h2 className="mt-12 font-serif text-3xl">Location</h2>
           <p className="mt-4 text-stone">{v.location}. The exact address is shared once your booking is confirmed.</p>
         </div>
-        <aside id="book" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-sm border border-ink/10 bg-white p-6 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.25)]">
-            <p><span className="font-serif text-3xl">{money(v.price)}</span> <span className="text-sm text-stone">/ night + taxes</span></p>
-            <BookingForm villaId={v._id} price={v.price} maxGuests={v.guests} blocked={blocked} initial={{ checkIn: q.checkIn, checkOut: q.checkOut, guests: q.guests }} />
-          </div>
-        </aside>
       </div>
 
+      {/* Same expanding bar as the home page, booking this villa, always docked to the bottom; Reserve unfolds the booking form. */}
+      <SearchBar compact locations={[v.location]} values={q} villa={{ id: v._id, name: v.name, price: v.price, maxGuests: v.guests, blocked }} />
     </div>
   );
 }
