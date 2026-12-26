@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { DateRange } from "react-date-range";
@@ -145,6 +145,8 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
   }
   const maxGuests = villa?.maxGuests ?? MAX_GUESTS;
   // Nights already taken: checkIn .. checkOut-1 (the API rejects overlaps too).
+  // Stable between renders: the calendar jumps back to the selected month whenever it gets a new ranges array.
+  const ranges = useMemo(() => [{ key: "selection", startDate: start ?? new Date(), endDate: end ?? start ?? new Date() }], [start, end]);
   const disabledDates = villa?.blocked.flatMap((b) => eachDayOfInterval({ start: parseISO(b.checkIn), end: subDays(parseISO(b.checkOut), 1) }));
   const active = (on: boolean) => (on ? t.on : t.hover);
   const L = `${lbl} ${t.lbl}`, V = `${val} ${t.val}`;
@@ -227,7 +229,7 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
                 <>
                   <div className="mx-auto max-w-3xl">
                     <DateRange
-                      ranges={[{ key: "selection", startDate: start ?? new Date(), endDate: end ?? start ?? new Date() }]}
+                      ranges={ranges}
                       focusedRange={focus}
                       onRangeFocusChange={(f) => setFocus(f as [number, 0 | 1])}
                       onChange={(r) => {
