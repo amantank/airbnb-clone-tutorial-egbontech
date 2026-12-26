@@ -28,7 +28,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         ))}
       </dl>
       <p className="mt-6 text-xs text-stone">Bookmark this page to check your booking status.</p>
-      <Link href="/" className="mt-10 inline-block rounded-full border border-ink px-8 py-3 text-sm hover:bg-ink hover:text-ivory">Back to the collection</Link>
+      <Link href="/" className="mt-10 inline-block rounded-full border border-ink px-8 py-3 text-sm hover:border-forest hover:bg-forest hover:text-ivory">Back to the collection</Link>
     </div>
   );
 }
