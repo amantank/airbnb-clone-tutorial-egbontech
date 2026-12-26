@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { blockedRanges, getVilla } from "@/lib/db";
 import type { Metadata } from "next";
-import { BRAND } from "@/lib/config";
+import { BRAND, money } from "@/lib/config";
 import { PLACEHOLDER } from "@/components/VillaCard";
 import Gallery from "@/components/Gallery";
 import SearchBar from "@/components/SearchBar";
@@ -42,6 +42,14 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
         <Section first>
           <h2 className="text-xl font-semibold tracking-tight md:text-2xl">Entire villa in {v.location.split(",")[0]}</h2>
           <p className="mt-1 text-[15px] text-stone">{[`${v.guests} guests`, `${v.bedrooms} bedroom${v.bedrooms === 1 ? "" : "s"}`, `${v.bathrooms} bath${v.bathrooms === 1 ? "" : "s"}`].join(" · ")}</p>
+          <p className="mt-3 text-[15px]"><span className="font-semibold">{money(v.price)}</span> <span className="text-stone">night · taxes extra</span></p>
+        </Section>
+
+        <Section>
+          <div className="flex items-center gap-4">
+            <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink font-serif text-lg text-ivory">{BRAND.split(" ").map((w) => w[0]).join("").slice(0, 2)}</span>
+            <div><p className="font-medium">Hosted by {BRAND}</p><p className="text-sm text-stone">Local team in {v.location.split(",")[0]} · Replies within hours</p></div>
+          </div>
         </Section>
 
         <Section>
@@ -73,6 +81,15 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
             </ul>
           </Section>
         )}
+
+        <Section>
+          <h2 className={H2}>Where you&apos;ll be</h2>
+          <p className="mt-1 text-[15px] text-stone">{v.location}</p>
+          {/* Area map only (no exact pin); the address is shared after confirmation. Lazy so it costs nothing until scrolled to. */}
+          <iframe title={`Map of ${v.location}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(v.location)}&z=11&output=embed`}
+            className="mt-4 h-64 w-full rounded-xl border-0 bg-sand md:h-80" />
+        </Section>
 
         <Section>
           <h2 className={H2}>Things to know</h2>
