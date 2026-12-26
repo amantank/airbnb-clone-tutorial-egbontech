@@ -13,7 +13,7 @@ import "react-date-range/dist/theme/default.css";
 // Still a plain GET form to /villas (hidden inputs carry the picks), so the URL filters keep working.
 // With `villa` it books that villa instead: same bar, GET to its page so the booking form opens prefilled.
 type VillaInfo = { id: string; name: string; price: number; maxGuests: number; blocked: { checkIn: string; checkOut: string }[] };
-type Props = { locations: string[]; values?: { location?: string; checkIn?: string; checkOut?: string; guests?: string }; compact?: boolean; villa?: VillaInfo; floating?: boolean };
+type Props = { locations: string[]; values?: { location?: string; checkIn?: string; checkOut?: string; guests?: string }; compact?: boolean; villa?: VillaInfo; floating?: boolean; card?: boolean };
 type Panel = null | "dates" | "guests" | "details";
 
 const MAX_GUESTS = 20;
@@ -35,7 +35,7 @@ const SNUG = "snug max-lg:[&>*]:gap-2.5 max-lg:[&>*]:px-3.5 max-lg:[&>*]:py-2 ma
 const SLIM = "slim max-lg:[&>*]:gap-0 max-lg:[&>*]:px-2.5 max-lg:[&>*]:py-1.5 max-lg:[&>*]:gap-2 max-lg:[&_svg.cal]:hidden max-lg:[&_.block.uppercase]:hidden max-lg:[&_.block.text-sm]:mt-0 max-lg:[&_.block.text-sm]:text-[13px]";
 const FIELD = "w-full rounded-xl border border-white/15 bg-white/5 min-w-0 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-[#e2c48f] focus:bg-white/10";
 
-export default function SearchBar({ locations, values = {}, compact, villa, floating }: Props) {
+export default function SearchBar({ locations, values = {}, compact, villa, floating, card }: Props) {
   const ref = useRef<HTMLFormElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowH, setRowH] = useState(0);
@@ -55,9 +55,9 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
   const [contentH, setContentH] = useState(0); // natural height of the calendar / guests content
   const [vh, setVh] = useState(800);
   const [anchorTop, setAnchorTop] = useState(0); // where the bar sat on screen when it was opened
-  const [docked, setDocked] = useState(!!villa || !!floating); // fixed to the bottom: always on villa pages and /villas, past the hero on home
+  const [docked, setDocked] = useState((!!villa && !card) || !!floating); // fixed to the bottom: always on villa pages and /villas, past the hero on home
   const [everDocked, setEverDocked] = useState(false);
-  const dockedRef = useRef(!!villa || !!floating);
+  const dockedRef = useRef((!!villa && !card) || !!floating);
 
   // The wrapper keeps the closed in-place bar's height, so the bar expands (or docks) over the page instead of pushing it around.
   useLayoutEffect(() => {
@@ -144,7 +144,7 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
   const active = (on: boolean) => (on ? t.on : t.hover);
   const L = `${lbl} ${t.lbl}`, V = `${val} ${t.val}`;
   const open = panel !== null;
-  const radius = open ? "rounded-[28px]" : "rounded-[28px] lg:rounded-[40px]";
+  const radius = card ? "rounded-2xl" : open ? "rounded-[28px]" : "rounded-[28px] lg:rounded-[40px]";
   // Fit on screen: cap the expanded height to the space between navbar and screen edge,
   // and in the hero slide the bar up just enough (never under the navbar) for it all to show.
   const NAV = 80, GAP = 16;
@@ -169,9 +169,9 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
         {start && end && <><input type="hidden" name="checkIn" value={ymd(start)} /><input type="hidden" name="checkOut" value={ymd(end)} /></>}
         {guests > 0 && <input type="hidden" name="guests" value={guests} />}
 
-        <div ref={rowRef} className={`grid gap-1 lg:flex lg:items-stretch lg:gap-0 lg:p-1.5 ${docked ? `grid-cols-[1fr_1fr_auto_auto] p-1 ${SLIM}` : `grid-cols-2 p-1 ${SNUG}`}`}>
+        <div ref={rowRef} className={`grid gap-1 ${card ? "grid-cols-2 p-1.5" : "lg:flex lg:items-stretch lg:gap-0 lg:p-1.5"} ${card ? "" : docked ? `grid-cols-[1fr_1fr_auto_auto] p-1 ${SLIM}` : `grid-cols-2 p-1 ${SNUG}`}`}>
           {/* Destination: plain text when there is only one, otherwise a styled select. */}
-          <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4] ${docked ? "max-lg:hidden" : ""}`}>
+          <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4] ${docked ? "max-lg:hidden" : ""} ${card ? "!hidden" : ""}`}>
             {villa ? <FiHome className={`shrink-0 ${t.icon}`} aria-hidden /> : <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />}
             <div className="min-w-0 flex-1">
               <span className={L}>{villa ? `${money(villa.price)} / night` : "Destination"}</span>
@@ -188,17 +188,17 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
             </div>
           </div>
 
-          <Divider className={t.div} />
+          {!card && <Divider className={t.div} />}
           <button type="button" onClick={() => openDates(0)} aria-label={`Check-in${start ? `: ${format(start, "d MMM")}` : ""}`} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 0)}`}>
             <FiCalendar className={`cal shrink-0 ${t.icon}`} aria-hidden />
             <span className="min-w-0"><span className={L}>Check-in</span><span className={`${V} ${start ? "" : t.empty}`}>{start ? format(start, docked ? "d MMM" : "EEE, d MMM") : ph("From", "Add date")}</span></span>
           </button>
-          <Divider className={t.div} />
+          {!card && <Divider className={t.div} />}
           <button type="button" onClick={() => openDates(1)} aria-label={`Check-out${end ? `: ${format(end, "d MMM")}` : ""}`} aria-expanded={panel === "dates"} className={`${seg} lg:flex-1 ${active(panel === "dates" && focus[1] === 1)}`}>
             <FiCalendar className={`cal shrink-0 ${t.icon}`} aria-hidden />
             <span className="min-w-0"><span className={L}>Check-out</span><span className={`${V} ${end ? "" : t.empty}`}>{end ? format(end, docked ? "d MMM" : "EEE, d MMM") : ph("To", "Add date")}</span></span>
           </button>
-          <Divider className={t.div} />
+          {!card && <Divider className={t.div} />}
           <button type="button" onClick={() => setPanel(panel === "guests" ? null : "guests")} aria-label={`Guests${guests ? `: ${guests}` : ""}`} aria-expanded={panel === "guests"} className={`${seg} lg:flex-[0.9] ${active(panel === "guests")}`}>
             <FiUsers className={`shrink-0 ${t.icon}`} aria-hidden />
             <span className="min-w-0"><span className={L}>Guests</span><span className={`${V} ${guests ? "" : t.empty}`}>{guests ? ph(String(guests), `${guests} guest${guests > 1 ? "s" : ""}`) : ph("", "Add guests")}</span></span>
@@ -230,7 +230,7 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
                         if (e > s && focus[1] === 1) setPanel("guests"); // range done: move on to guests
                       }}
                       minDate={new Date()} maxDate={addDays(new Date(), 540)} disabledDates={disabledDates}
-                      months={twoMonths ? 2 : 1} direction="horizontal" showDateDisplay={false} showMonthAndYearPickers={false}
+                      months={twoMonths && !card ? 2 : 1} direction="horizontal" showDateDisplay={false} showMonthAndYearPickers={false}
                       rangeColors={[t.range]} weekdayDisplayFormat="EEEEEE"
                     />
                   </div>
