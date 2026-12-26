@@ -26,7 +26,7 @@ export default async function VillasPage({ searchParams }: { searchParams: SP })
   const keep = (extra: Record<string, string>) => "/villas?" + new URLSearchParams({ ...(q as Record<string, string>), ...extra }).toString();
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pb-32 pt-10 md:px-10">
+    <div className="mx-auto max-w-7xl px-5 pb-12 pt-10 md:px-10">
       <SearchBar compact floating locations={[...new Set(all.map((v) => v.location))]} values={q} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

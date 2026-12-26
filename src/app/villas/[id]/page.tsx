@@ -31,7 +31,7 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
   const rules = (v.rules ?? []).filter((r) => r !== checkRule);
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pb-32 pt-6 md:px-10 md:pt-10">
+    <div className="mx-auto max-w-5xl px-5 pb-12 pt-6 md:px-10 md:pt-10">
       {/* Title block: name, then one quiet line of facts (as on the big listing sites). */}
       <h1 className="font-serif text-4xl leading-tight md:text-5xl">{v.name}</h1>
       <p className="mt-2 flex items-center gap-1.5 text-sm text-stone"><LuMapPin className="shrink-0" /> {v.location}</p>
