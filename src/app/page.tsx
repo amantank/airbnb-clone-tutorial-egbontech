@@ -3,11 +3,12 @@ import { listVillas, type Villa } from "@/lib/db";
 import { BRAND, TAGLINE } from "@/lib/config";
 import VillaCard from "@/components/VillaCard";
 import SearchBar from "@/components/SearchBar";
+import HeroVideo from "@/components/HeroVideo";
 
 export const dynamic = "force-dynamic";
 
-// shortcut: still photo until a sharp landscape Udaipur video (1920px+) is available; the WhatsApp clips are 464px wide.
-const HERO_IMAGE = "/images/hero.jpg"; // Jasmine Arbour at dusk, 2560px
+const HERO_VIDEO = "/videos/udaipur-hero.mp4"; // original 1080p60 stream, untouched (only audio removed)
+const HERO_POSTER = "/images/hero-video-poster.jpg";
 
 const STEPS = [
   ["Find your villa", "Search by destination, dates and group size. Only villas free on your dates are shown."],
@@ -40,9 +41,8 @@ export default async function Home() {
       {/* -mt-16 pulls the hero under the fixed header so it shows through the transparent bar. */}
       <section id="hero" className="relative -mt-16">
         <div className="relative flex min-h-[100svh] items-center overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={HERO_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/30 to-black/60" />
+          <HeroVideo src={HERO_VIDEO} poster={HERO_POSTER} />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
           <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-28 text-center text-ivory md:px-10 md:pb-24 md:pt-24">
             <p className="text-xs uppercase tracking-[0.35em] text-ivory/80">Udaipur · Rajasthan</p>
             <h1 className="mx-auto mt-4 max-w-3xl font-serif text-5xl leading-[1.05] md:text-7xl">{TAGLINE}</h1>
