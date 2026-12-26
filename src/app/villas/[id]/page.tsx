@@ -115,7 +115,7 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
 
         {/* Desktop: sticky booking card, as on the big listing sites. Phones use the docked bar below. */}
         <aside className="hidden lg:block">
-          <div className="sticky top-8 rounded-2xl border border-ink/10 bg-white p-6 shadow-[0_6px_24px_rgba(0,0,0,0.1)]">
+          <div className="sticky top-8 rounded-2xl border border-ink/10 bg-white p-6 shadow-[0_6px_16px_rgba(0,0,0,0.06)]">
             <p className="text-[15px]"><span className="text-2xl font-semibold">{money(v.price)}</span> <span className="text-stone">night</span></p>
             <div className="mt-5"><SearchBar compact card locations={[v.location]} values={q} villa={booking} /></div>
             <p className="mt-4 text-center text-sm text-stone">You won&apos;t be charged yet</p>
