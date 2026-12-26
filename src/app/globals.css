@@ -6,7 +6,7 @@
   --color-ink: #1c1b19;
   --color-stone: #6b665d;
   --color-gold: #a8844c;
-  --color-forest: #262420; /* warm charcoal: dark sections, footer and hovers match the ink glass bars */
+  --color-forest: #1d3041; /* deep lake navy: dark sections, footer, navbar and bars on light pages */
   --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }

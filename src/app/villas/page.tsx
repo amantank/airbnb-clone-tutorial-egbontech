@@ -37,7 +37,7 @@ export default async function VillasPage({ searchParams }: { searchParams: SP })
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           {Object.entries(SORTS).map(([k, l]) => (
-            <Link key={k} href={keep({ sort: k })} className={`rounded-full border px-4 py-1.5 ${sort === k ? "border-ink bg-ink text-ivory" : "border-ink/20 hover:border-ink"}`}>{l}</Link>
+            <Link key={k} href={keep({ sort: k })} className={`rounded-full border px-4 py-1.5 ${sort === k ? "border-forest bg-forest text-ivory" : "border-ink/20 hover:border-ink"}`}>{l}</Link>
           ))}
         </div>
       </div>
@@ -49,7 +49,7 @@ export default async function VillasPage({ searchParams }: { searchParams: SP })
         <div className="mt-16 text-center">
           <p className="font-serif text-3xl">No villas match your search</p>
           <p className="mt-2 text-stone">Try different dates or another destination.</p>
-          <Link href="/villas" className="mt-6 inline-block rounded-full border border-ink px-6 py-2.5 text-sm hover:bg-ink hover:text-ivory">Clear filters</Link>
+          <Link href="/villas" className="mt-6 inline-block rounded-full border border-ink px-6 py-2.5 text-sm hover:border-forest hover:bg-forest hover:text-ivory">Clear filters</Link>
         </div>
       )}
     </div>
