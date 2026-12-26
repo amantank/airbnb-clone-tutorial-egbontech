@@ -29,6 +29,8 @@ const THEMES = {
 // dark: the hero's glass look for pale pages; near-solid ink so it doesn't wash out grey on ivory.
 const DARK = { ...THEMES.glass, shell: "border-white/10 bg-ink/90", open: "border-white/10 bg-ink/95" };
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
+// In place on phones: same layout, tighter padding and type.
+const SNUG = "snug max-lg:[&>*]:gap-2.5 max-lg:[&>*]:px-3.5 max-lg:[&>*]:py-2 max-lg:[&_.block.text-sm]:text-[13px]";
 // Docked on phones: a single slim row. Segments drop their icons and padding via the .slim parent.
 const SLIM = "slim max-lg:[&>*]:gap-0 max-lg:[&>*]:px-2.5 max-lg:[&>*]:py-1.5 max-lg:[&_svg.shrink-0]:hidden max-lg:[&_.block.text-sm]:text-xs max-lg:[&_.block.uppercase]:whitespace-nowrap max-lg:[&_.block.uppercase]:tracking-[0.1em]";
 const FIELD = "w-full rounded-xl border border-white/15 bg-white/5 min-w-0 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-[#e2c48f] focus:bg-white/10";
@@ -165,7 +167,7 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
         {start && end && <><input type="hidden" name="checkIn" value={ymd(start)} /><input type="hidden" name="checkOut" value={ymd(end)} /></>}
         {guests > 0 && <input type="hidden" name="guests" value={guests} />}
 
-        <div ref={rowRef} className={`grid gap-1 lg:flex lg:items-stretch lg:gap-0 lg:p-1.5 ${docked ? `grid-cols-[1fr_1fr_1fr_auto] p-1 ${SLIM}` : "grid-cols-2 p-1.5"}`}>
+        <div ref={rowRef} className={`grid gap-1 lg:flex lg:items-stretch lg:gap-0 lg:p-1.5 ${docked ? `grid-cols-[1fr_1fr_1fr_auto] p-1 ${SLIM}` : `grid-cols-2 p-1 ${SNUG}`}`}>
           {/* Destination: plain text when there is only one, otherwise a styled select. */}
           <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4] ${docked ? "max-lg:hidden" : ""}`}>
             {villa ? <FiHome className={`shrink-0 ${t.icon}`} aria-hidden /> : <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />}
@@ -201,7 +203,7 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
           </button>
 
           <div className="flex items-center p-0.5 lg:pl-2">
-            <button type={villa ? "button" : "submit"} onClick={villa ? reserve : undefined} className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-medium max-lg:[.slim_&]:min-h-10 max-lg:[.slim_&]:px-3.5 tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97] ${t.btn}`}>
+            <button type={villa ? "button" : "submit"} onClick={villa ? reserve : undefined} className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-medium max-lg:[.slim_&]:min-h-10 max-lg:[.slim_&]:px-3.5 max-lg:[.snug_&]:min-h-10 tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97] ${t.btn}`}>
               {villa ? <><FiCalendar aria-hidden /> <span className="max-lg:[.slim_&]:sr-only">Reserve</span></> : <><FiSearch aria-hidden /> <span className="max-lg:[.slim_&]:sr-only">Search</span></>}
             </button>
           </div>
