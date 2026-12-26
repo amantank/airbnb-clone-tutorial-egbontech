@@ -18,13 +18,13 @@ const seg = "group relative flex min-w-0 cursor-pointer items-center gap-3 round
 const lbl = "block text-[10px] font-semibold uppercase tracking-[0.16em]";
 const val = "mt-0.5 block truncate text-sm";
 const EASE = "duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]";
-// glass: dark frosted bar with white text, matching the navbar over the hero. light: for pale pages like /villas.
+// glass: dark frosted bar with white text, matching the navbar over the hero.
 const THEMES = {
   glass: { shell: "border-white/15 bg-black/35", open: "border-white/15 bg-black/55", lbl: "text-white/80", val: "text-white", empty: "!text-white/75", icon: "text-[#e2c48f]", hover: "hover:bg-white/10", on: "bg-white/20 ring-1 ring-white/25", div: "bg-white/20", btn: "bg-white text-ink hover:bg-ivory",
     body: "rdr-dark text-white", sub: "text-white/65", rule: "border-white/15", clear: "text-white/70 hover:bg-white/10 hover:text-white", done: "bg-white text-ink hover:bg-ivory", step: "border-white/30 text-white hover:border-white hover:bg-white hover:text-ink disabled:hover:border-white/30 disabled:hover:bg-transparent disabled:hover:text-white", range: "#f8f5ef" },
-  light: { shell: "border-ink/5 bg-white", open: "border-ink/5 bg-white", lbl: "text-stone", val: "text-ink", empty: "!text-stone/70", icon: "text-gold", hover: "hover:bg-ink/[0.05]", on: "bg-sand", div: "bg-ink/10", btn: "bg-forest text-ivory hover:bg-ink",
-    body: "text-ink", sub: "text-stone", rule: "border-ink/10", clear: "text-stone hover:bg-ink/5 hover:text-ink", done: "bg-ink text-ivory hover:bg-forest", step: "border-ink/20 text-ink hover:border-ink hover:bg-ink hover:text-ivory disabled:hover:border-ink/20 disabled:hover:bg-transparent disabled:hover:text-ink", range: "#1f3a32" },
 };
+// dark: the hero's glass look for pale pages; near-solid ink so it doesn't wash out grey on ivory.
+const DARK = { ...THEMES.glass, shell: "border-white/10 bg-ink/90", open: "border-white/10 bg-ink/95" };
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 
 export default function SearchBar({ locations, values = {}, compact, villa }: Props) {
@@ -105,14 +105,14 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
     if (panel === "dates" && focus[1] === which) return setPanel(null);
     setFocus([0, which]); setPanel("dates");
   };
-  const t = THEMES[compact && !docked ? "light" : "glass"];
+  const t = compact ? DARK : THEMES.glass;
   const maxGuests = villa?.maxGuests ?? MAX_GUESTS;
   // Nights already taken: checkIn .. checkOut-1 (same rule as BookingForm).
   const disabledDates = villa?.blocked.flatMap((b) => eachDayOfInterval({ start: parseISO(b.checkIn), end: subDays(parseISO(b.checkOut), 1) }));
   const active = (on: boolean) => (on ? t.on : t.hover);
   const L = `${lbl} ${t.lbl}`, V = `${val} ${t.val}`;
   const open = panel !== null;
-  const radius = compact && !docked ? "rounded-2xl" : open ? "rounded-[28px]" : "rounded-[28px] lg:rounded-[40px]";
+  const radius = open ? "rounded-[28px]" : "rounded-[28px] lg:rounded-[40px]";
   // Fit on screen: cap the expanded height to the space between navbar and screen edge,
   // and in the hero slide the bar up just enough (never under the navbar) for it all to show.
   const NAV = 80, GAP = 16;
