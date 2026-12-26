@@ -4,7 +4,7 @@ import { LuChevronLeft, LuChevronRight, LuGrid2X2, LuPlay, LuX } from "react-ico
 
 type Media = { src: string; video?: boolean };
 
-// Photo grid (desktop), swipeable strip (mobile) and a full-screen viewer for photos and videos.
+// Five-photo mosaic (same layout on phones, just shorter) and a full-screen viewer for photos and videos.
 export default function Gallery({ name, photos, videos = [] }: { name: string; photos: string[]; videos?: string[] }) {
   const media: Media[] = [...photos.map((src) => ({ src })), ...videos.map((src) => ({ src, video: true }))];
   const [open, setOpen] = useState<number | null>(null);
@@ -15,30 +15,20 @@ export default function Gallery({ name, photos, videos = [] }: { name: string; p
 
   return (
     <>
-      {/* Mobile: every photo and video, swipeable */}
-      <div className="-mx-5 mt-8 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-2 md:hidden">
-        {media.map((m, i) => (
-          <button key={m.src} onClick={() => setOpen(i)} className="relative h-72 w-[85%] flex-none snap-center overflow-hidden rounded-xl bg-sand" aria-label={`Open ${m.video ? "video" : "photo"} ${i + 1} of ${n}`}>
-            <Thumb m={m} alt={`${name} ${i + 1}`} lazy={i > 1} />
-            <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white">{i + 1} / {n}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Desktop: five-photo mosaic */}
-      <div className={`relative mt-8 hidden h-[560px] gap-2 overflow-hidden rounded-xl md:grid ${mosaic ? "grid-cols-4 grid-rows-2" : ""}`}
+      {/* Five-photo mosaic */}
+      <div className={`relative mt-6 grid h-[260px] gap-1 overflow-hidden rounded-xl sm:h-[400px] md:mt-8 md:h-[560px] md:gap-2 ${mosaic ? "grid-cols-4 grid-rows-2" : ""}`}
         style={mosaic ? undefined : { gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {media.slice(0, 5).map((m, i) => (
           <button key={m.src} onClick={() => setOpen(i)} className={`group relative overflow-hidden bg-sand ${mosaic && i === 0 ? "col-span-2 row-span-2" : ""}`} aria-label={`Open ${m.video ? "video" : "photo"} ${i + 1} of ${n}`}>
             <Thumb m={m} alt={`${name} ${i + 1}`} className="transition duration-500 group-hover:scale-105" />
           </button>
         ))}
-        <div className="absolute bottom-4 right-4 flex gap-2">
+        <div className="absolute bottom-2.5 right-2.5 flex gap-2 md:bottom-4 md:right-4">
           {firstVideo >= 5 && (
-            <button onClick={() => setOpen(firstVideo)} className="flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm shadow hover:bg-white"><LuPlay /> Watch video</button>
+            <button onClick={() => setOpen(firstVideo)} className="flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs shadow hover:bg-white md:gap-2 md:px-4 md:py-2 md:text-sm"><LuPlay /> Watch video</button>
           )}
           {n > 1 && (
-            <button onClick={() => setOpen(0)} className="flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm shadow hover:bg-white"><LuGrid2X2 /> Show all {n}</button>
+            <button onClick={() => setOpen(0)} className="flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs shadow hover:bg-white md:gap-2 md:px-4 md:py-2 md:text-sm"><LuGrid2X2 /> Show all {n}</button>
           )}
         </div>
       </div>

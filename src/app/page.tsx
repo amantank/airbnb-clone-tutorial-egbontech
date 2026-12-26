@@ -8,6 +8,7 @@ import HeroVideo from "@/components/HeroVideo";
 export const dynamic = "force-dynamic";
 
 const HERO_VIDEO = "/videos/udaipur-hero.mp4"; // original 1080p60 stream, untouched (only audio removed)
+const HERO_VIDEO_MOBILE = "/videos/udaipur-hero-mobile.mp4"; // 720p30 copy for phones: a fraction of the data and decode work
 const HERO_POSTER = "/images/hero-video-poster.jpg";
 
 // Destinations derived from the villas themselves, so they update as villas are added from Telegram.
@@ -31,7 +32,7 @@ export default async function Home() {
       {/* -mt-16 pulls the hero under the fixed header so it shows through the transparent bar. */}
       <section id="hero" className="relative -mt-16">
         <div className="relative flex min-h-[100svh] items-center">
-          <HeroVideo src={HERO_VIDEO} poster={HERO_POSTER} />
+          <HeroVideo src={HERO_VIDEO} mobileSrc={HERO_VIDEO_MOBILE} poster={HERO_POSTER} />
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
           <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-28 text-center text-ivory md:px-10 md:pb-24 md:pt-24">
             <p className="text-xs uppercase tracking-[0.35em] text-ivory/80">Udaipur · Rajasthan</p>
@@ -55,7 +56,7 @@ export default async function Home() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.photo} alt={i < slides.length ? s.v.name : ""} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover/card:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/15 bg-black/30 px-4 py-3 backdrop-blur-xl">
+                  <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/15 bg-black/50 px-4 py-3 sm:bg-black/30 sm:backdrop-blur-xl">
                     <p className="font-serif text-xl leading-tight">{s.v.name}</p>
                     <p className="mt-0.5 text-xs text-white/75">Up to {s.v.guests} guests · {money(s.v.price)} / night</p>
                   </div>
