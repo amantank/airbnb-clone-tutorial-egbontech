@@ -17,9 +17,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${cormorant.variable} ${inter.variable} font-sans antialiased`}>
         <Header brand={BRAND} />
-        <main className="pt-16">{children}</main>
-        <footer id="contact" className="mt-12 border-t border-ink/5 bg-sand/60 text-stone backdrop-blur-xl">
-          <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-12 pt-16 sm:grid-cols-2 md:px-10 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <main className="pt-14 sm:pt-16">{children}</main>
+        <footer id="contact" className="mt-12 border-t border-ink/5 bg-sand/60 text-stone">
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 pb-10 pt-12 sm:grid-cols-2 sm:gap-12 sm:pt-16 md:px-10 lg:grid-cols-[2fr_1fr_1fr_1fr]">
             <div>
               <p className="font-serif text-3xl text-ink">{BRAND}</p>
               <p className="mt-4 max-w-sm text-sm leading-relaxed">{TAGLINE}. Handpicked private homes in the City of Lakes.</p>
