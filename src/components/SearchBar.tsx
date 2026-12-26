@@ -43,13 +43,14 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
 
   const openDates = (which: 0 | 1) => { setFocus([0, which]); setPanel("dates"); };
   const active = (on: boolean) => (on ? "bg-white shadow-[0_6px_24px_-8px_rgba(0,0,0,0.25)]" : "hover:bg-ink/[0.05]");
-  const shell = panel ? "bg-sand" : "bg-white";
+  // Frosted glass so the hero video shows through softly; a touch more opaque while a panel is open.
+  const shell = panel ? "bg-sand/85" : "bg-white/75";
 
   return (
     <form
       ref={ref}
       action="/villas"
-      className={`relative grid grid-cols-2 gap-1 p-1.5 shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)] transition-colors duration-300 lg:flex lg:items-stretch lg:gap-0 ${shell} ${compact ? "rounded-2xl" : "rounded-3xl lg:rounded-full"}`}
+      className={`relative grid grid-cols-2 gap-1 border border-white/40 p-1.5 backdrop-blur-xl backdrop-saturate-150 shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)] transition-colors duration-300 lg:flex lg:items-stretch lg:gap-0 ${shell} ${compact ? "rounded-2xl" : "rounded-3xl lg:rounded-full"}`}
     >
       {start && end && <><input type="hidden" name="checkIn" value={ymd(start)} /><input type="hidden" name="checkOut" value={ymd(end)} /></>}
       {guests > 0 && <input type="hidden" name="guests" value={guests} />}
