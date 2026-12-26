@@ -26,7 +26,7 @@ export default function Header({ brand }: { brand: string }) {
 
   const link = `hidden sm:block transition ${overHero ? "text-white/80 hover:text-white" : "text-stone hover:text-ink"}`;
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${overHero ? (scrolled ? "bg-black/25 backdrop-blur-md" : "bg-transparent") : "border-b border-ink/5 bg-sand/70 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.25)] backdrop-blur-xl"}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300 ${overHero ? (scrolled ? "bg-black/25 backdrop-blur-md" : "bg-transparent") : "border-b border-ink/5 bg-sand/70 backdrop-blur-xl"}`}>
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-10">
         <Link href="/" className={`font-serif text-2xl tracking-wide transition ${overHero ? "text-white" : "text-ink"}`}>{brand}</Link>
         <div className="flex items-center gap-6 text-sm">
