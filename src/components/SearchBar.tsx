@@ -13,7 +13,7 @@ import "react-date-range/dist/theme/default.css";
 // Still a plain GET form to /villas (hidden inputs carry the picks), so the URL filters keep working.
 // With `villa` it books that villa instead: same bar, GET to its page so the booking form opens prefilled.
 type VillaInfo = { id: string; name: string; price: number; maxGuests: number; blocked: { checkIn: string; checkOut: string }[] };
-type Props = { locations: string[]; values?: { location?: string; checkIn?: string; checkOut?: string; guests?: string }; compact?: boolean; villa?: VillaInfo };
+type Props = { locations: string[]; values?: { location?: string; checkIn?: string; checkOut?: string; guests?: string }; compact?: boolean; villa?: VillaInfo; floating?: boolean };
 type Panel = null | "dates" | "guests" | "details";
 
 const MAX_GUESTS = 20;
@@ -35,7 +35,7 @@ const SNUG = "snug max-lg:[&>*]:gap-2.5 max-lg:[&>*]:px-3.5 max-lg:[&>*]:py-2 ma
 const SLIM = "slim max-lg:[&>*]:gap-0 max-lg:[&>*]:px-2.5 max-lg:[&>*]:py-1.5 max-lg:[&_svg.shrink-0]:hidden max-lg:[&_.block.text-sm]:text-xs max-lg:[&_.block.uppercase]:whitespace-nowrap max-lg:[&_.block.uppercase]:tracking-[0.1em]";
 const FIELD = "w-full rounded-xl border border-white/15 bg-white/5 min-w-0 px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-white/50 focus:border-[#e2c48f] focus:bg-white/10";
 
-export default function SearchBar({ locations, values = {}, compact, villa }: Props) {
+export default function SearchBar({ locations, values = {}, compact, villa, floating }: Props) {
   const ref = useRef<HTMLFormElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowH, setRowH] = useState(0);
@@ -55,9 +55,9 @@ export default function SearchBar({ locations, values = {}, compact, villa }: Pr
   const [contentH, setContentH] = useState(0); // natural height of the calendar / guests content
   const [vh, setVh] = useState(800);
   const [anchorTop, setAnchorTop] = useState(0); // where the bar sat on screen when it was opened
-  const [docked, setDocked] = useState(!!villa); // fixed to the bottom: always on a villa page, past the hero on home
+  const [docked, setDocked] = useState(!!villa || !!floating); // fixed to the bottom: always on villa pages and /villas, past the hero on home
   const [everDocked, setEverDocked] = useState(false);
-  const dockedRef = useRef(!!villa);
+  const dockedRef = useRef(!!villa || !!floating);
 
   // The wrapper keeps the closed in-place bar's height, so the bar expands (or docks) over the page instead of pushing it around.
   useLayoutEffect(() => {
