@@ -56,18 +56,10 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Showcase: stats in glass pills over a slow, endless strip of villa photos with frosted captions. */}
+      {/* Showcase: a slow, endless strip of villa photos with frosted captions. */}
       <section className="relative overflow-hidden bg-forest py-14 text-white md:py-20">
-        <div className="mx-auto grid max-w-5xl grid-cols-3 gap-2 px-5 sm:gap-4 md:px-10">
-          {[[villas.length, "Private villas"], places.length === 1 ? [places[0].name.split(",")[0], "Destination"] : [places.length, "Destinations"], ["24/7", "Guest support"]].map(([n, l]) => (
-            <div key={l as string} className="rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-4 text-center backdrop-blur-md sm:py-5">
-              <p className="font-serif text-3xl md:text-4xl">{n}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-white/60 sm:text-xs sm:tracking-[0.18em]">{l}</p>
-            </div>
-          ))}
-        </div>
         {slides.length > 0 && (
-          <div className="group mt-12 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto">
+          <div className="group [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto">
             <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-5 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
               {[...slides, ...slides].map((s, i) => (
                 <Link key={i} href={`/villas/${s.v._id}`} aria-hidden={i >= slides.length} tabIndex={i >= slides.length ? -1 : undefined}
