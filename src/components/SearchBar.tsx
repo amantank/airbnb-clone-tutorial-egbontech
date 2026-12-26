@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DateRange } from "react-date-range";
-import { addDays, format, parseISO } from "date-fns";
-import { FiCalendar, FiMapPin, FiMinus, FiPlus, FiSearch, FiUsers } from "react-icons/fi";
+import { addDays, eachDayOfInterval, format, parseISO, subDays } from "date-fns";
+import { FiCalendar, FiHome, FiMapPin, FiMinus, FiPlus, FiSearch, FiUsers } from "react-icons/fi";
+import { money } from "@/lib/config";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 
 // Still a plain GET form to /villas (hidden inputs carry the picks), so the URL filters keep working.
-type Props = { locations: string[]; values?: { location?: string; checkIn?: string; checkOut?: string; guests?: string }; compact?: boolean };
+// With `villa` it books that villa instead: same bar, GET to its page so the booking form opens prefilled.
+type VillaInfo = { id: string; name: string; price: number; maxGuests: number; blocked: { checkIn: string; checkOut: string }[] };
+type Props = { locations: string[]; values?: { location?: string; checkIn?: string; checkOut?: string; guests?: string }; compact?: boolean; villa?: VillaInfo };
 type Panel = null | "dates" | "guests";
 
 const MAX_GUESTS = 20;
@@ -24,7 +27,7 @@ const THEMES = {
 };
 const ymd = (d: Date) => format(d, "yyyy-MM-dd");
 
-export default function SearchBar({ locations, values = {}, compact }: Props) {
+export default function SearchBar({ locations, values = {}, compact, villa }: Props) {
   const ref = useRef<HTMLFormElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const [rowH, setRowH] = useState(0);
@@ -63,7 +66,7 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
   // Hero bar only: once its slot scrolls above the viewport, dock the bar to the bottom of the screen.
   useEffect(() => {
     const wrap = wrapRef.current;
-    if (compact || !wrap) return;
+    if ((compact && !villa) || !wrap) return;
     const io = new IntersectionObserver(([e]) => {
       const d = !e.isIntersecting && e.boundingClientRect.bottom < 0;
       if (d === dockedRef.current) return;
@@ -72,7 +75,7 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
     });
     io.observe(wrap);
     return () => io.disconnect();
-  }, [compact]);
+  }, [compact, villa]);
 
   useEffect(() => {
     const mq = matchMedia("(min-width: 1024px)");
@@ -102,11 +105,14 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
     if (panel === "dates" && focus[1] === which) return setPanel(null);
     setFocus([0, which]); setPanel("dates");
   };
-  const t = THEMES[compact ? "light" : "glass"];
+  const t = THEMES[compact && !docked ? "light" : "glass"];
+  const maxGuests = villa?.maxGuests ?? MAX_GUESTS;
+  // Nights already taken: checkIn .. checkOut-1 (same rule as BookingForm).
+  const disabledDates = villa?.blocked.flatMap((b) => eachDayOfInterval({ start: parseISO(b.checkIn), end: subDays(parseISO(b.checkOut), 1) }));
   const active = (on: boolean) => (on ? t.on : t.hover);
   const L = `${lbl} ${t.lbl}`, V = `${val} ${t.val}`;
   const open = panel !== null;
-  const radius = compact ? "rounded-2xl" : open ? "rounded-[28px]" : "rounded-[28px] lg:rounded-[40px]";
+  const radius = compact && !docked ? "rounded-2xl" : open ? "rounded-[28px]" : "rounded-[28px] lg:rounded-[40px]";
   // Fit on screen: cap the expanded height to the space between navbar and screen edge,
   // and in the hero slide the bar up just enough (never under the navbar) for it all to show.
   const NAV = 80, GAP = 16;
@@ -121,7 +127,7 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
     <div ref={wrapRef} className="relative z-30" style={rowH ? { height: rowH } : undefined}>
       <form
         ref={ref}
-        action="/villas"
+        action={villa ? `/villas/${villa.id}#book` : "/villas"}
         style={shift ? { transform: `translateY(-${shift}px)` } : undefined}
         className={`${place} isolate flex flex-col transition-[border-radius,box-shadow,transform] ${EASE} ${radius} ${open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
       >
@@ -133,10 +139,12 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
         <div ref={rowRef} className="grid grid-cols-2 gap-1 p-1.5 lg:flex lg:items-stretch lg:gap-0">
           {/* Destination: plain text when there is only one, otherwise a styled select. */}
           <div className={`${seg} col-span-2 !cursor-default lg:flex-[1.4] ${docked ? "max-lg:hidden" : ""}`}>
-            <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />
+            {villa ? <FiHome className={`shrink-0 ${t.icon}`} aria-hidden /> : <FiMapPin className={`shrink-0 ${t.icon}`} aria-hidden />}
             <div className="min-w-0 flex-1">
-              <span className={L}>Destination</span>
-              {locations.length === 1 ? (
+              <span className={L}>{villa ? `${money(villa.price)} / night` : "Destination"}</span>
+              {villa ? (
+                <span className={V}>{villa.name}</span>
+              ) : locations.length === 1 ? (
                 <span className={V}>{locations[0]}</span>
               ) : (
                 <select name="location" defaultValue={values.location ?? ""} className={`${V} w-full cursor-pointer appearance-none bg-transparent outline-none`}>
@@ -165,7 +173,7 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
 
           <div className="flex items-center p-0.5 lg:pl-2">
             <button className={`flex h-full min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-sm font-medium tracking-wide shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97] ${t.btn}`}>
-              <FiSearch aria-hidden /> Search
+              {villa ? <><FiCalendar aria-hidden /> Reserve</> : <><FiSearch aria-hidden /> Search</>}
             </button>
           </div>
         </div>
@@ -188,7 +196,7 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
                         setStart(s); setEnd(e > s ? e : null);
                         if (e > s && focus[1] === 1) setPanel("guests"); // range done: move on to guests
                       }}
-                      minDate={new Date()} maxDate={addDays(new Date(), 540)}
+                      minDate={new Date()} maxDate={addDays(new Date(), 540)} disabledDates={disabledDates}
                       months={twoMonths ? 2 : 1} direction="horizontal" showDateDisplay={false} showMonthAndYearPickers={false}
                       rangeColors={[t.range]} weekdayDisplayFormat="EEEEEE"
                     />
@@ -205,7 +213,7 @@ export default function SearchBar({ locations, values = {}, compact }: Props) {
                   <div className="flex items-center gap-4">
                     <Step className={t.step} label="Fewer guests" disabled={guests <= 0} onClick={() => setGuests(guests - 1)}><FiMinus /></Step>
                     <span className="w-6 text-center tabular-nums">{guests}</span>
-                    <Step className={t.step} label="More guests" disabled={guests >= MAX_GUESTS} onClick={() => setGuests(guests + 1)}><FiPlus /></Step>
+                    <Step className={t.step} label="More guests" disabled={guests >= maxGuests} onClick={() => setGuests(guests + 1)}><FiPlus /></Step>
                     <button type="button" onClick={() => setPanel(null)} className={`ml-2 cursor-pointer rounded-full px-5 py-2 text-sm transition ${t.done}`}>Done</button>
                   </div>
                 </div>

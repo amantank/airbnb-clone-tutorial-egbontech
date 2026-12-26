@@ -5,6 +5,7 @@ import { BRAND, money } from "@/lib/config";
 import BookingForm from "@/components/BookingForm";
 import { PLACEHOLDER } from "@/components/VillaCard";
 import Gallery from "@/components/Gallery";
+import SearchBar from "@/components/SearchBar";
 import { LuBath, LuBedDouble, LuCheck, LuInfo, LuMapPin, LuUsers } from "react-icons/lu";
 
 export const dynamic = "force-dynamic";
@@ -27,11 +28,16 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
   const photos = v.photos.length ? v.photos : [PLACEHOLDER];
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pb-28 pt-10 md:px-10 lg:pb-10">
+    <div className="mx-auto max-w-7xl px-5 pb-32 pt-10 md:px-10">
       <p className="flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-stone"><LuMapPin /> {v.location}</p>
       <h1 className="mt-2 font-serif text-5xl md:text-6xl">{v.name}</h1>
 
       <Gallery name={v.name} photos={photos} videos={v.videos} />
+
+      {/* Same expanding bar as the home page, booking this villa; docks to the bottom once scrolled past. */}
+      <div className="mt-8">
+        <SearchBar compact locations={[v.location]} values={q} villa={{ id: v._id, name: v.name, price: v.price, maxGuests: v.guests, blocked }} />
+      </div>
 
       <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div>
@@ -64,16 +70,11 @@ export default async function VillaPage({ params, searchParams }: { params: Prom
         <aside id="book" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-sm border border-ink/10 bg-white p-6 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.25)]">
             <p><span className="font-serif text-3xl">{money(v.price)}</span> <span className="text-sm text-stone">/ night + taxes</span></p>
-            <BookingForm villaId={v._id} price={v.price} maxGuests={v.guests} blocked={blocked} initial={{ checkIn: q.checkIn, checkOut: q.checkOut }} />
+            <BookingForm villaId={v._id} price={v.price} maxGuests={v.guests} blocked={blocked} initial={{ checkIn: q.checkIn, checkOut: q.checkOut, guests: q.guests }} />
           </div>
         </aside>
       </div>
 
-      {/* Mobile: the booking form sits below the details, so keep the price and a shortcut in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between border-t border-ink/10 bg-ivory/95 px-5 py-3 backdrop-blur lg:hidden">
-        <p><span className="font-serif text-2xl">{money(v.price)}</span> <span className="text-xs text-stone">/ night + taxes</span></p>
-        <a href="#book" className="rounded-full bg-ink px-6 py-3 text-sm text-ivory">Check dates</a>
-      </div>
     </div>
   );
 }
