@@ -31,7 +31,6 @@ export default function Header({ brand }: { brand: string }) {
         <Link href="/" className="font-serif text-2xl tracking-wide text-white">{brand}</Link>
         <div className="flex items-center gap-6 text-sm">
           <Link href="/villas" className={link}>Villas</Link>
-          <Link href="/#how" className={link}>How it works</Link>
           <Link href="/#contact" className={link}>Contact</Link>
           <Link href="/villas" className="rounded-full bg-white px-5 py-2 text-ink transition hover:bg-ivory">Book a stay</Link>
         </div>

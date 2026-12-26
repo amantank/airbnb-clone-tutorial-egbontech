@@ -10,18 +10,6 @@ export const dynamic = "force-dynamic";
 const HERO_VIDEO = "/videos/udaipur-hero.mp4"; // original 1080p60 stream, untouched (only audio removed)
 const HERO_POSTER = "/images/hero-video-poster.jpg";
 
-const STEPS = [
-  ["Find your villa", "Search by destination, dates and group size. Only villas free on your dates are shown."],
-  ["Request to book", "Send your details in a minute. Nothing is charged online."],
-  ["We confirm personally", "Our team confirms availability, shares payment details and plans your arrival."],
-];
-
-const PROMISES = [
-  ["Private & exclusive", "Every villa is yours alone — no shared pools, no shared walls."],
-  ["Personally inspected", "Each home is chosen and checked by our own team before it is listed."],
-  ["A real person, always", "Your request goes straight to our reservations team, not a call centre."],
-];
-
 // Destinations derived from the villas themselves, so they update as villas are added from Telegram.
 function destinations(villas: Villa[]) {
   const map = new Map<string, { count: number; photo?: string }>();
@@ -116,37 +104,6 @@ export default async function Home() {
         )}
       </section>
 
-      <section id="how" className="bg-forest text-ivory">
-        <div className="mx-auto max-w-7xl px-5 py-24 md:px-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold">How it works</p>
-          <h2 className="mt-3 font-serif text-4xl md:text-5xl">Booking a villa, simplified</h2>
-          <div className="mt-14 grid gap-10 md:grid-cols-3">
-            {STEPS.map(([t, d], i) => (
-              <div key={t}>
-                <p className="flex h-12 w-12 items-center justify-center rounded-full border border-gold font-serif text-xl text-gold">{i + 1}</p>
-                <h3 className="mt-5 font-serif text-2xl">{t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ivory/70">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" className="scroll-mt-16 bg-sand/60">
-        <div className="mx-auto max-w-7xl px-5 py-24 md:px-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold">Why {BRAND}</p>
-          <h2 className="mt-3 max-w-2xl font-serif text-4xl md:text-5xl">Effortless from the first message to the last morning</h2>
-          <div className="mt-14 grid gap-12 md:grid-cols-3">
-            {PROMISES.map(([t, d], i) => (
-              <div key={t} className="border-t border-ink/15 pt-6">
-                <p className="font-serif text-xl text-gold">0{i + 1}</p>
-                <h3 className="mt-2 font-serif text-2xl">{t}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-stone">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
     </>
   );
 }
