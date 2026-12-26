@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { listVillas, type Villa } from "@/lib/db";
-import { BRAND, TAGLINE } from "@/lib/config";
-import VillaCard from "@/components/VillaCard";
+import { BRAND, TAGLINE, money } from "@/lib/config";
+import VillaCard, { PLACEHOLDER } from "@/components/VillaCard";
 import SearchBar from "@/components/SearchBar";
 import HeroVideo from "@/components/HeroVideo";
 
@@ -36,6 +36,8 @@ function destinations(villas: Villa[]) {
 export default async function Home() {
   const villas = await listVillas();
   const places = destinations(villas);
+  // Two photos per villa, interleaved so the strip alternates between homes.
+  const slides = [0, 1].flatMap((k) => villas.filter((v) => k === 0 || v.photos[k]).map((v) => ({ v, photo: v.photos[k] || PLACEHOLDER })));
   return (
     <>
       {/* -mt-16 pulls the hero under the fixed header so it shows through the transparent bar. */}
@@ -54,12 +56,34 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="border-b border-ink/10 bg-white">
-        <div className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-ink/10 px-5 py-8 text-center md:px-10">
+      {/* Showcase: stats in glass pills over a slow, endless strip of villa photos with frosted captions. */}
+      <section className="relative overflow-hidden bg-forest py-14 text-white md:py-20">
+        <div className="mx-auto grid max-w-5xl grid-cols-3 gap-2 px-5 sm:gap-4 md:px-10">
           {[[villas.length, "Private villas"], places.length === 1 ? [places[0].name.split(",")[0], "Destination"] : [places.length, "Destinations"], ["24/7", "Guest support"]].map(([n, l]) => (
-            <div key={l as string}><p className="font-serif text-3xl md:text-4xl">{n}</p><p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-stone sm:text-xs sm:tracking-[0.15em]">{l}</p></div>
+            <div key={l as string} className="rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-4 text-center backdrop-blur-md sm:py-5">
+              <p className="font-serif text-3xl md:text-4xl">{n}</p>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-white/60 sm:text-xs sm:tracking-[0.18em]">{l}</p>
+            </div>
           ))}
         </div>
+        {slides.length > 0 && (
+          <div className="group mt-12 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto">
+            <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-5 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+              {[...slides, ...slides].map((s, i) => (
+                <Link key={i} href={`/villas/${s.v._id}`} aria-hidden={i >= slides.length} tabIndex={i >= slides.length ? -1 : undefined}
+                  className="group/card relative h-72 w-60 flex-none overflow-hidden rounded-2xl bg-ink sm:h-96 sm:w-80">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.photo} alt={i < slides.length ? s.v.name : ""} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover/card:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <div className="absolute inset-x-3 bottom-3 rounded-xl border border-white/15 bg-black/30 px-4 py-3 backdrop-blur-xl">
+                    <p className="font-serif text-xl leading-tight">{s.v.name}</p>
+                    <p className="mt-0.5 text-xs text-white/75">Up to {s.v.guests} guests · {money(s.v.price)} / night</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Only worth a section once there is a choice of destinations. */}
