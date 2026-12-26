@@ -40,7 +40,7 @@ export default async function Home() {
     <>
       {/* -mt-16 pulls the hero under the fixed header so it shows through the transparent bar. */}
       <section id="hero" className="relative -mt-16">
-        <div className="relative flex min-h-[100svh] items-center overflow-hidden">
+        <div className="relative flex min-h-[100svh] items-center">
           <HeroVideo src={HERO_VIDEO} poster={HERO_POSTER} />
           <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
           <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-28 text-center text-ivory md:px-10 md:pb-24 md:pt-24">

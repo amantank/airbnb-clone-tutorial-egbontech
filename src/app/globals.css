@@ -21,3 +21,16 @@ body { background: var(--color-ivory); color: var(--color-ink); }
 .rdrDayNumber span { font-weight: 500; }
 .rdrDayDisabled { background: transparent; }
 .rdrDayDisabled .rdrDayNumber span { color: #c9c3b8; text-decoration: line-through; }
+
+/* Search bar popovers. Prefixed with .rdrCalendarWrapper so they beat the library CSS, which loads after this file. */
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.rdrCalendarWrapper .rdrDay:not(.rdrDayPassive):not(.rdrDayDisabled) { cursor: pointer; }
+.rdrCalendarWrapper .rdrDayDisabled { background: transparent; }
+.rdrCalendarWrapper .rdrNextPrevButton { cursor: pointer; pointer-events: auto; width: 36px; height: 36px; border-radius: 9999px; background: transparent; transition: background-color 0.2s; }
+.rdrCalendarWrapper .rdrNextPrevButton:hover { background: var(--color-sand); }
+.rdrCalendarWrapper .rdrMonthName { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 500; color: var(--color-ink); text-align: center; padding: 0.5rem 0 0.75rem; }
+.rdrCalendarWrapper .rdrWeekDay { color: var(--color-stone); font-weight: 500; }
+.rdrCalendarWrapper .rdrMonthsHorizontal { gap: 2rem; }
+/* Month names already head each calendar; hide the duplicate label between the arrows. */
+.rdrCalendarWrapper .rdrMonthAndYearPickers { visibility: hidden; }
+.rdrCalendarWrapper .rdrMonthAndYearWrapper { height: 44px; margin-bottom: -44px; padding: 0; position: relative; z-index: 1; pointer-events: none; }
