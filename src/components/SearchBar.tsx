@@ -162,7 +162,7 @@ export default function SearchBar({ locations, values = {}, compact, villa, floa
         action="/villas"
         onSubmit={submit}
         style={shift ? { transform: `translateY(-${shift}px)` } : undefined}
-        className={`${place} isolate flex flex-col transition-[border-radius,box-shadow,transform] ${EASE} ${radius} ${open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
+        className={`${place} isolate flex flex-col transition-[border-radius,box-shadow,transform] ${EASE} ${radius} ${open ? "shadow-[0_40px_90px_-25px_rgba(0,0,0,0.65)]" : card ? "" : "shadow-[0_25px_60px_-25px_rgba(0,0,0,0.45)]"}`}
       >
         {/* One frosted surface behind the bar and its expanded area, so they read as a single piece. */}
         <span aria-hidden className={`absolute inset-0 -z-10 rounded-[inherit] border transition-colors ${docked ? "lg:backdrop-blur-xl" : "backdrop-blur-xl"} ${EASE} ${open || docked ? t.open : t.shell}`} />
