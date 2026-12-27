@@ -28,8 +28,8 @@ export default function Ambient({ poster }: { poster: string }) {
   }, [poster]);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
-      <canvas ref={ref} width={48} height={27} className="h-full w-full scale-110 sm:blur-2xl" />
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 bottom-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
+      <canvas ref={ref} width={48} height={27} className="h-full w-full scale-110 blur-xl sm:blur-2xl" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent" />
     </div>
   );

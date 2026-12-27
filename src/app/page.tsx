@@ -32,10 +32,13 @@ export default async function Home() {
   return (
     <>
       {/* -mt-16 pulls the hero under the fixed header so it shows through the transparent bar. */}
-      <section id="hero" className="relative -mt-16">
+      <section id="hero" className="relative z-10 -mt-16">
         <div className="relative flex min-h-[100svh] items-center">
-          <HeroVideo src={HERO_VIDEO} mobileSrc={HERO_VIDEO_MOBILE} poster={HERO_POSTER} />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
+          {/* Media fades out at the bottom so the ambient glow below shows through: no hard edge. */}
+          <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_calc(100%-160px),transparent)]">
+            <HeroVideo src={HERO_VIDEO} mobileSrc={HERO_VIDEO_MOBILE} poster={HERO_POSTER} />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
+          </div>
           <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-28 text-center text-ivory md:px-10 md:pb-24 md:pt-24">
             <p className="text-[10px] uppercase tracking-[0.3em] text-ivory/80 sm:text-xs sm:tracking-[0.35em]">Udaipur · Rajasthan</p>
             <h1 className="mx-auto mt-3 max-w-3xl font-serif text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-7xl">{TAGLINE}</h1>
@@ -48,10 +51,10 @@ export default async function Home() {
       </section>
 
       {/* Showcase: a slow, endless strip of villa photos with frosted captions. */}
-      <section className="relative isolate overflow-hidden pt-14 pb-24 text-white md:pt-20 md:pb-32">
+      <section className="relative isolate pt-14 pb-24 text-white md:pt-20 md:pb-32">
         <Ambient poster={HERO_POSTER} />
         {slides.length > 0 && (
-          <div className="group motion-reduce:overflow-x-auto">
+          <div className="group overflow-hidden motion-reduce:overflow-x-auto">
             <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-5 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
               {[...slides, ...slides].map((s, i) => (
                 <Link key={i} href={`/villas/${s.v._id}`} aria-hidden={i >= slides.length} tabIndex={i >= slides.length ? -1 : undefined}
