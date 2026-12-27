@@ -5,6 +5,7 @@ import { BRAND, TAGLINE, money } from "@/lib/config";
 import VillaCard, { PLACEHOLDER } from "@/components/VillaCard";
 import SearchBar from "@/components/SearchBar";
 import HeroVideo from "@/components/HeroVideo";
+import Ambient from "@/components/Ambient";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,8 @@ export default async function Home() {
       </section>
 
       {/* Showcase: a slow, endless strip of villa photos with frosted captions. */}
-      <section className="relative overflow-hidden bg-white py-14 text-white md:py-20">
+      <section className="relative isolate overflow-hidden pt-14 pb-24 text-white md:pt-20 md:pb-32">
+        <Ambient poster={HERO_POSTER} />
         {slides.length > 0 && (
           <div className="group motion-reduce:overflow-x-auto">
             <div className="flex w-max animate-[marquee_60s_linear_infinite] gap-5 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
