@@ -28,9 +28,11 @@ export default function Ambient({ poster }: { poster: string }) {
   }, [poster]);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-40 bottom-0 -z-10 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
-      <canvas ref={ref} width={48} height={27} className="h-full w-full scale-110 blur-xl sm:blur-2xl" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent" />
+    // Starts exactly under the video (which is untouched) and dies out within a short band, like YouTube's glow.
+    // The canvas overshoots the top of its clip so the blur has no soft edge to show as a line.
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 overflow-hidden opacity-80 [mask-image:linear-gradient(to_bottom,black,transparent)] sm:h-56">
+      <canvas ref={ref} width={48} height={27} className="absolute inset-x-0 -top-10 h-[calc(100%+2.5rem)] w-full scale-x-110 blur-xl sm:blur-2xl" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/65 to-black/20" />
     </div>
   );
 }

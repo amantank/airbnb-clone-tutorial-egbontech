@@ -32,13 +32,10 @@ export default async function Home() {
   return (
     <>
       {/* -mt-16 pulls the hero under the fixed header so it shows through the transparent bar. */}
-      <section id="hero" className="relative z-10 -mt-16">
+      <section id="hero" className="relative -mt-16">
         <div className="relative flex min-h-[100svh] items-center">
-          {/* Media fades out at the bottom so the ambient glow below shows through: no hard edge. */}
-          <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,black_calc(100%-160px),transparent)]">
-            <HeroVideo src={HERO_VIDEO} mobileSrc={HERO_VIDEO_MOBILE} poster={HERO_POSTER} />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
-          </div>
+          <HeroVideo src={HERO_VIDEO} mobileSrc={HERO_VIDEO_MOBILE} poster={HERO_POSTER} />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/60" />
           <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-28 text-center text-ivory md:px-10 md:pb-24 md:pt-24">
             <p className="text-[10px] uppercase tracking-[0.3em] text-ivory/80 sm:text-xs sm:tracking-[0.35em]">Udaipur · Rajasthan</p>
             <h1 className="mx-auto mt-3 max-w-3xl font-serif text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-7xl">{TAGLINE}</h1>
